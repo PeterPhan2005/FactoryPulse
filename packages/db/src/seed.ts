@@ -92,8 +92,8 @@ try {
                             2, 10, ${enabled}, ${commissioned})`.execute(trx);
           await sql`INSERT INTO device_live_state (device_id, factory_id) VALUES (${id}, ${factoryId})`.execute(trx);
           await sql`
-            INSERT INTO alert_rules (factory_id, device_id, kind, name, severity)
-            VALUES (${factoryId}, ${id}, 'OFFLINE', 'Device offline', 'WARNING')
+            INSERT INTO alert_rules (id, factory_id, device_id, kind, name, severity)
+            VALUES (${makeId(key + ':offline')}, ${factoryId}, ${id}, 'OFFLINE', 'Device offline', 'WARNING')
           `.execute(trx);
           for (const sensor of sensorTemplates) {
             const sensorId = makeId(key + ':' + sensor.key);
@@ -101,8 +101,8 @@ try {
                       VALUES (${sensorId}, ${factoryId}, ${id}, ${sensor.key}, ${sensor.name}, ${sensor.unit}, ${sensor.min}, ${sensor.max}, 2)`.execute(trx);
             if (sensor.threshold !== undefined) {
               const severity = sensor.key === 'temperature_c' ? 'CRITICAL' : 'WARNING';
-              await sql`INSERT INTO alert_rules (factory_id, device_id, sensor_id, kind, name, comparator, threshold, clear_threshold, trigger_count, clear_count, severity)
-                        VALUES (${factoryId}, ${id}, ${sensorId}, 'THRESHOLD', ${'High ' + sensor.name.toLowerCase()}, 'GT',
+              await sql`INSERT INTO alert_rules (id, factory_id, device_id, sensor_id, kind, name, comparator, threshold, clear_threshold, trigger_count, clear_count, severity)
+                        VALUES (${makeId(key + ':' + sensor.key + ':threshold')}, ${factoryId}, ${id}, ${sensorId}, 'THRESHOLD', ${'High ' + sensor.name.toLowerCase()}, 'GT',
                                 ${sensor.threshold}, ${sensor.clear}, 3, 3, ${severity}::severity)`.execute(trx);
             }
           }
@@ -118,7 +118,10 @@ try {
               )
               INSERT INTO telemetry_readings (observed_at, factory_id, device_id, sensor_id, message_id, received_at, value, quality)
               SELECT p.observed, ${factoryId}, ${id}, s.id, p.message_id, p.observed,
-                     m.baseline * (1 + 0.025 * sin(p.step / 7.0)), 'GOOD'
+                     CASE WHEN s.metric_key = 'temperature_c' AND p.observed >= now() - INTERVAL '10 hours 5 minutes'
+                        AND p.observed < now() - INTERVAL '9 hours 14 minutes'
+                      THEN 85 + 0.7 * sin(p.step / 5.0) ELSE m.baseline * (1 + 0.025 * sin(p.step / 7.0)) END,
+                     'GOOD'
               FROM samples p CROSS JOIN sensors s
               JOIN (VALUES ${sql.join(sensorTemplates.map(s => sql`(${s.key}::text,${s.value}::double precision)`))})
                 m(metric_key, baseline) ON m.metric_key = s.metric_key
@@ -152,9 +155,19 @@ try {
                       now()-INTERVAL '9 hours 10 minutes', 'Synthetic repair completed.', now()-INTERVAL '9 hours 50 minutes')
             `.execute(trx);
             await sql`
-              INSERT INTO alerts (factory_id, device_id, rule_id, incident_id, severity, state, first_breach_at,
+              INSERT INTO work_order_events (factory_id, work_order_id, actor_user_id, from_state, to_state, action, note, occurred_at)
+              VALUES
+                (${factoryId}, ${makeId(key + ':historic-order')}, ${makeId('manager@factorypulse.demo')}, NULL, 'ASSIGNED',
+                  'CREATE', NULL, now()-INTERVAL '9 hours 50 minutes'),
+                (${factoryId}, ${makeId(key + ':historic-order')}, ${makeId('tech@factorypulse.demo')}, 'ASSIGNED', 'IN_PROGRESS',
+                  'START', NULL, now()-INTERVAL '9 hours 40 minutes'),
+                (${factoryId}, ${makeId(key + ':historic-order')}, ${makeId('tech@factorypulse.demo')}, 'IN_PROGRESS', 'COMPLETED',
+                  'COMPLETE', 'Synthetic repair completed.', now()-INTERVAL '9 hours 10 minutes')
+            `.execute(trx);
+            await sql`
+              INSERT INTO alerts (id, factory_id, device_id, rule_id, incident_id, severity, state, first_breach_at,
                                   triggered_at, last_breach_at, cleared_at, clear_reason, trigger_value, rule_snapshot_json)
-              SELECT ${factoryId}, ${id}, r.id, ${incidentId}, 'CRITICAL', 'CLEARED', now()-INTERVAL '10 hours 4 seconds',
+              SELECT ${makeId(key + ':historic-alert')}, ${factoryId}, ${id}, r.id, ${incidentId}, 'CRITICAL', 'CLEARED', now()-INTERVAL '10 hours 4 seconds',
                      now()-INTERVAL '10 hours', now()-INTERVAL '9 hours 15 minutes', now()-INTERVAL '9 hours 14 minutes',
                      'THRESHOLD_RECOVERED', 84, jsonb_build_object('kind', r.kind, 'metricKey', s.metric_key, 'unit', s.unit,
                          'comparator', r.comparator, 'threshold', r.threshold, 'clearThreshold', r.clear_threshold,

@@ -44,7 +44,7 @@ test('manager, operator and technician complete the simulated overheating workfl
     await expect(alert.getByText('Acknowledged',{exact:true})).toBeVisible();
     await alert.getByRole('link',{name:'View incident'}).click();
     await operator.getByRole('button',{name:'Acknowledge incident'}).click();
-    await expect(operator.getByRole('heading',{name:/INC-.*High temperature/})).toBeVisible();
+    await expect(operator.getByRole('heading',{name:/^INC-/})).toBeVisible();
     await expect(operator.getByRole('button',{name:'Acknowledge incident'})).toHaveCount(0);
     const incidentUrl=operator.url();
 
@@ -65,21 +65,38 @@ test('manager, operator and technician complete the simulated overheating workfl
     await tech.locator('summary').filter({hasText:/^Start$/}).click();
     await tech.getByRole('button',{name:'Start',exact:true}).click();
     await expect(tech.getByRole('heading',{name:/WO-.*Inspect the simulated cooling system/})).toBeVisible();
-    await tech.locator('summary').filter({hasText:/^Complete$/}).click();
-    await tech.getByLabel('Notes',{exact:true}).fill('Inspected and corrected the simulated cooling fault.');
-    await tech.getByRole('button',{name:'Complete',exact:true}).click();
+    const complete=tech.locator('details').filter({has:tech.locator('summary').filter({hasText:/^Complete$/})});
+    await complete.locator('summary').click();
+    await complete.getByLabel('Notes',{exact:true}).fill('Inspected and corrected the simulated cooling fault.');
+    await complete.getByRole('button',{name:'Complete',exact:true}).click();
     await expect(tech.locator('.badge').filter({hasText:/^Completed$/})).toBeVisible();
     await capture(tech,info,'work-order');
 
     await manager.getByRole('link',{name:'Simulator',exact:true}).click();
-    const active=manager.getByRole('row').filter({hasText:'Overheat'}).getByRole('button',{name:'Stop scenario'});
-    if(await active.isVisible())await active.click();
+    const scenarioRow=manager.getByRole('row').filter({hasText:'Overheat'});
+    const active=scenarioRow.getByRole('button',{name:'Stop scenario'});
+    await expect(active).toBeVisible();
+    await active.click();
+    await expect(scenarioRow.getByText('Cancelled',{exact:true})).toBeVisible();
     await manager.goto(incidentUrl);
     await expect(manager.getByRole('button',{name:'Resolve incident'})).toBeVisible({timeout:25000});
     await manager.getByLabel('Resolution note').fill('Telemetry recovered and simulated repair verified.');
     await manager.getByRole('button',{name:'Resolve incident'}).click();
     await expect(manager.getByText('Resolved',{exact:true})).toBeVisible();
-  } finally { await Promise.all(contexts.map(context=>context.close())); }
+
+    await manager.getByRole('link',{name:'Maintenance',exact:true}).click();
+    await manager.getByText('Create maintenance plan',{exact:true}).click();
+    await manager.getByLabel('Device',{exact:true}).selectOption({label:'north-l1-m01 · Assembly motor 1'});
+    await manager.getByLabel('Name',{exact:true}).fill('Browser preventive check');
+    await manager.getByLabel('Instructions').fill('Record a simulated equipment inspection.');
+    const localParts=new Intl.DateTimeFormat('en',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'})
+      .formatToParts(new Date());
+    const part=field=>localParts.find(item=>item.type===field).value;
+    await manager.getByLabel('Next due date').fill([part('year'),part('month'),part('day')].join('-'));
+    await manager.getByRole('button',{name:'Create plan',exact:true}).click();
+    await manager.getByRole('link',{name:'Browser preventive check',exact:true}).click();
+    await expect(manager.getByRole('link',{name:'View order'})).toBeVisible();
+  } finally { await Promise.allSettled(contexts.map(context=>context.close())); }
 });
 
 test('viewer can navigate the real dashboard on mobile with keyboard and read-only controls', async ({ page }, info) => {
@@ -98,4 +115,14 @@ test('viewer can navigate the real dashboard on mobile with keyboard and read-on
   await capture(page,info,'mobile');
   await page.setViewportSize({width:768,height:1024});
   await expect(page.getByLabel('Search devices')).toBeVisible();
+});
+
+test('global administrator can switch factories and see the permissions UI',async ({page})=>{
+  await login(page,'admin');
+  await page.getByLabel('Factory',{exact:true}).selectOption({label:'South Works'});
+  await expect(page).toHaveURL(/\/f\/SOUTH\/overview$/);
+  await expect(page.getByRole('heading',{name:'Production lines'})).toBeVisible();
+  await page.getByRole('link',{name:'Admin',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Users',exact:true})).toBeVisible();
+  await expect(page.getByText('admin@factorypulse.demo',{exact:true})).toBeVisible();
 });

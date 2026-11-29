@@ -1,6 +1,7 @@
 import { Controller, Get, Param, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';
+import { retentionDays } from '../../../packages/config/src/telemetry.js';
 import { sql } from '../../../packages/db/src/connection.js';
 import { metricKey, utcDateTime } from '../../../packages/contracts/src/telemetry.js';
 import { authenticate } from './auth.js';
@@ -211,7 +212,8 @@ export class ReadsController {
       }
     }
     const asOf = new Date();
-    return response({ from:start,to:end,bucket:selected,asOf,retentionDays:30,partialCoverage:start.getTime()<asOf.getTime()-30*86400000,
+    const retainedDays=retentionDays();
+    return response({ from:start,to:end,bucket:selected,asOf,retentionDays:retainedDays,partialCoverage:start.getTime()<asOf.getTime()-retainedDays*86400000,
       series:sensorResult.rows.map(sensor=>({ metricKey:sensor.metric_key,unit:sensor.unit,points:points.get(sensor.id) ?? [] })) });
   }
 

@@ -1,95 +1,85 @@
-# FactoryPulse · Industrial Equipment Monitoring & Maintenance
+# FactoryPulse
 
-**v0.1 local portfolio implementation.** FactoryPulse is an original demo, not a Bosch product or a real-world industrial control system. All equipment, thresholds and telemetry are synthetic. Never connect to real equipment.
+FactoryPulse monitors simulated manufacturing equipment and manages maintenance across two fictional factories. The demo takes synthetic readings from a Node simulator through MQTT and TimescaleDB to alerts, incidents, work orders and live charts.
 
-## Quick start (Mac M1, Linux, Windows)
+## Quick start
 
-Node.js **22.13+** (tested with 22.16.0). No npm dependencies or internet required after installing Node.
+Run from this directory with Docker and Compose v2. The first build downloads npm dependencies and container images.
 
 ```sh
-npm start
+docker compose up -d --build --wait
+docker compose ps
 ```
 
-Open http://localhost:8080. The server listens on `127.0.0.1` by default. If FlowDesk already uses port 8080, run `PORT=8081 npm start` (macOS/Linux). The `data/factorypulse.sqlite` database is initialized and seeded on first startup, and persists across restarts. Node may print an experimental SQLite warning. Ctrl+C stops the server. `DB_PATH` can select a different database file. Do not expose this local demo or its known credentials to the Internet.
+Open <http://localhost:8080>. The application binds to the host's loopback interface. Mailpit is at <http://127.0.0.1:8025>. Swagger is available at <http://localhost:8080/api/docs> in the local demo.
 
-All accounts have password `FactoryPulseDemo!2026`:
+Every demo account uses `FactoryPulseDemo!2026`.
 
-| Email | Scope |
+| Account | Permissions |
 |---|---|
-| manager@factorypulse.demo | Manager, Northstar |
-| operator@factorypulse.demo | Operator, Northstar |
-| tech@factorypulse.demo | Technician, Northstar |
-| viewer@factorypulse.demo | Viewer, Northstar |
-| admin@factorypulse.demo | Global admin, read/manager access both factories |
-| other@factorypulse.demo | Manager, South Works |
+| `admin@factorypulse.demo` | Global admin across both factories |
+| `manager@factorypulse.demo` | Manager at Northstar |
+| `operator@factorypulse.demo` | Operator at Northstar |
+| `tech@factorypulse.demo` | Assigned technician at Northstar |
+| `viewer@factorypulse.demo` | Read-only access at Northstar |
+| `other@factorypulse.demo` | Manager at South Works |
 
-Two factories, 15 simulated devices (12 Northstar and 3 South Works), 6 production lines, four metrics per device. Default sample interval 2 s. Default demo offline timeout 10 s. Data begins accruing on start; charts deliberately do not invent historical points. Login and most pages use actual APIs; simulator runs on the server, not the browser.
+`docker compose down` keeps the database and broker volumes. If port 8080 is occupied, set both `WEB_PORT` and `APP_ORIGIN`, for example `WEB_PORT=8081 APP_ORIGIN=http://localhost:8081`. See [.env.example](.env.example).
 
 ## Demo walkthrough
 
-1. Sign in as manager. Overview and Live monitor update from stored telemetry. Open device L1-M01 and inspect the four sensor charts and configured rules.
-2. Simulator → Run scenario → L1-M01 → OVERHEAT, 90 seconds, default target 95 °C. Three consecutive samples above 80 °C open a critical alert and auto incident. These are illustrative thresholds only.
-3. Acknowledge alert and incident. Open the incident, create a corrective work order assigned to Taylor Chen (`tech`).
-4. Sign out, sign in as technician. Open Work orders, start the order, optionally pause/resume, then complete with a repair note of at least 10 characters.
-5. Sign in as manager. Stop the overheating scenario if still running. Three fresh samples at or below 75 °C clear the threshold alert; incident stays acknowledged. Resolve with a note after linked work is complete.
-6. Try OFFLINE for 30 seconds, DUPLICATE or OUT_OF_ORDER for 30 seconds. Simulator counters reflect accepted, repeated and late packets for the selected factory. Late points remain in history but do not change live state or alert streaks.
-7. Create a preventive plan due today, assigned to a technician. Scheduler runs every 30 seconds. It generates an occurrence and advances the due date, independent of completion.
-8. Reports reconstruct observed state intervals from storage. Unknown time is excluded from availability and reported as coverage. MTTR and MTBF proxy are demonstration metrics; no claims about actual physical reliability.
-9. Sign in as `other` to see the separate factory; `viewer` cannot perform writes. Notifications and audit log are persisted.
+1. Sign in as the manager and open **Equipment → Assembly motor 1**. The live readings come from TimescaleDB. The chart history also contains the demo seed.
+2. In **Simulator**, start **Overheat** for `north-l1-m01` for 90 seconds. The temperature must exceed the configured threshold for three consecutive live packets.
+3. Sign in as the operator in a separate browser context, open **Alerts** and acknowledge the critical alert. Open the linked incident and acknowledge it.
+4. Return to the manager and create a corrective work order from the incident. Assign it to Taylor Chen.
+5. Sign in as the technician. Open **Work orders → My assignments**, start the order and complete it with a repair note.
+6. In the manager session, stop the scenario or let it finish. After three live samples recover, resolve the incident with a note. Opening the incident while the alert or work order is still active shows the blockers.
+7. Open **Reports** for observed availability and reliability proxies. Use **Offline**, **Duplicate** or **Out of order** to exercise separate network and packet behaviors.
 
-## Architecture implemented
+The equipment, readings, thresholds and repair notes in the demo are synthetic. The simulator publishes telemetry only.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  S[Node device simulator] --> I[Ingestion and threshold rules]
-  I --> DB[(SQLite WAL)]
-  W[Offline scan and maintenance scheduler] --> DB
-  API[Node HTTP REST API] --> DB
-  API --> SSE[SSE invalidation hints]
-  B[Browser SPA] -->|REST| API
-  SSE --> B
+  Sim[Simulator] -->|MQTT QoS 1| Broker[Mosquitto]
+  Broker --> Ingestion[Ingestion + rules]
+  Ingestion --> DB[(PostgreSQL / TimescaleDB)]
+  API[NestJS + Socket.IO] --> DB
+  Sim -->|Private configuration and heartbeat| API
+  Worker[Scheduler + outbox + email] --> DB
+  Worker --> Redis[(Redis)]
+  Ingestion --> Redis
+  Redis --> API
+  Worker --> Mailpit
+  Browser[React dashboard] <-->|REST and realtime| Nginx
+  Nginx --> API
 ```
 
-Single process, one synchronous SQLite connection and serialized `BEGIN IMMEDIATE` transactions; no claim of distributed concurrency or MQTT delivery. The server-side simulator passes validated packet objects to the domain ingestion function. SSE tells clients to refetch persisted data, not a durable event bus. The simulator is seeded and supports eight scenarios. Device state, readings, packet identity, sessions, availability history, maintenance occurrences and scoped business objects are persisted. Business objects use indexed kind/factory plus JSON payload for this prototype. Telemetry is stored in indexed relational tables. A separate schema migration to PostgreSQL/TimescaleDB is a future task. Raw readings are pruned after 30 days by a periodic job; dedup metadata after 32 days, with additional receipt guard. Historical records may grow; no load test has been performed.
+The init service applies checksummed SQL migrations and seeds demo data once per factory. PostgreSQL owns the business state and durable notifications. Redis delivers realtime hints and stores rate limits. The UI refetches active data from REST. See [Architecture](docs/architecture.md), [API examples](docs/api-examples.md) and [Metrics](docs/metrics.md).
 
-## Configuration
-
-| Variable | Default |
-|---|---|
-| PORT | 8080 |
-| HOST | 127.0.0.1 |
-| DB_PATH | data/factorypulse.sqlite |
-| SIMULATION_ENABLED | true |
-| COOKIE_SECURE | false (local HTTP only) |
-
-With `SIMULATION_ENABLED=false`, simulator and periodic background jobs are disabled. This prototype has no external telemetry endpoint. All factory timezones are UTC; report timestamps are explicit UTC; work order input uses browser local time converted to UTC.
-
-## Testing and Docker
+## Observability
 
 ```sh
+docker compose --profile observability up -d
+```
+
+Prometheus is at <http://127.0.0.1:9090>. Grafana is at <http://127.0.0.1:3001> with local credentials `admin` / `factorypulse-grafana-local`. The **FactoryPulse** dashboard uses metrics from the API, ingestion worker, scheduler and simulator.
+
+## Verification and delivery
+
+```sh
+npm ci --ignore-scripts
+npx playwright install chromium
 npm run verify
 ```
 
-Verified locally: Node 22.16.0, syntax checks and **14/14 automated tests** (HTTP, SQLite, domain, simulator and SSE). See `docs/test-output.txt` and `docs/verification.md`. Chromium blocked localhost navigation with `ERR_BLOCKED_BY_ADMINISTRATOR`; browser E2E, visual review, actual responsive behavior, Docker image build, GitHub Actions execution and GHCR publication are **not verified**.
+Verification builds two candidate images, runs them in a separate Compose project with separate data volumes, then runs unit tests, real MQTT/TimescaleDB integration, Playwright and observability checks. The suite requires Docker and uses loopback test ports 18080, 18025, 15432, 11883, 19090 and 13001. Run `docker compose config --quiet` to check the base Compose before starting it.
 
-Optional Docker (configuration supplied, not executed here):
+GitHub Actions tests the image IDs before transferring them to the trusted-main publish job. That job pushes the same layers to GHCR with a commit SHA tag and records the registry digests. Once a published digest is available, set `FACTORYPULSE_BACKEND_IMAGE` and `FACTORYPULSE_WEB_IMAGE` and use `docker compose -f docker-compose.yml -f compose.images.yml up -d --wait`. Test results and open acceptance items are recorded with the local environment. [Verification](docs/verification.md) · [Milestones](TASKS.md)
 
-```sh
-docker compose up -d --build
-```
+## Screenshots
 
-Docker binds port 8080 only on host loopback. Named volume stores SQLite. Use a separate port if necessary. CI workflow runs syntax and integration tests only. No deployment claim.
+Screens from the running app and local observability profile. [Overview](docs/screenshots/overview.png) · [Device](docs/screenshots/device.png) · [Incident](docs/screenshots/incident.png) · [Work order](docs/screenshots/work-order.png) · [Mobile](docs/screenshots/mobile.png) · [Grafana](docs/screenshots/grafana.png)
 
-## Files
-
-- `src/domain.mjs`: SQLite storage, simulator, rules, incidents, work orders, scheduling and analytics.
-- `src/server.mjs`: HTTP routes, session/CSRF and scope authorization, static SPA, SSE.
-- `public/`: original responsive dashboard (vanilla JS, CSS, SVG charts).
-- `tests/api.test.mjs`: automated HTTP/domain and persistence tests.
-- `docs/api.md`: implemented API subset, including request contracts.
-- `docs/verification.md`: exact verification scope and known limitations.
-- `BLUEPRINT.md`: original v1.0 target. `TASKS.md`: implementation status and migration path.
-
-## Important limitations
-
-Not a completed implementation of the supplied blueprint. Node.js/SQLite/vanilla JS replaced NestJS/PostgreSQL/TimescaleDB/React/TypeScript due to unavailable npm registry and Docker. No actual MQTT broker, distributed workers, Redis, Prometheus, Grafana, email, OpenAPI generator, public deployment or external auth. No public registration or user/factory administration UI/API; users are demo fixtures. Some equipment, sensor and rule management endpoints, archive, full CRUD, UI pagination, detailed filters, advanced reports and accessibility checks remain incomplete. API lists support page/pageSize, but UI displays a bounded first page; settings list uses first 50 rules. Some validation and lifecycle differences remain. No hardened production rate limiting, credential provisioning, distributed locks or security audit. Counters are in-memory per process and reset after restart. Do not use for real operations.
+The previous SQLite prototype remains accessible via `npm run start:prototype` or `docker compose -f compose.prototype.yml up -d --build`. It has its own SQLite data. The TimescaleDB deployment seeds a separate demonstration dataset. [Prototype notes](docs/prototype.md)

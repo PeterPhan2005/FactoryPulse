@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';
+import { incidentInput, orderInput, priorities, severity } from '../../../packages/contracts/src/rest.js';
 import { sql } from '../../../packages/db/src/connection.js';
 import { authenticate } from './auth.js';
 import { checkVersion, expected, expectedVersion, idempotent, lockDevice, recordChange } from './commands.js';
@@ -10,9 +11,7 @@ import { readPage, scopedDevice, scopedLine } from './reads.js';
 
 type Row = Record<string, unknown>;
 type Locked = Row & { id: string; device_id: string; version: number; state: string };
-const severity = z.enum(['INFO','WARNING','CRITICAL']);
 const orders = ['OPEN','ASSIGNED','IN_PROGRESS','PAUSED','COMPLETED','CANCELLED'] as const;
-const priorities = ['LOW','MEDIUM','HIGH','URGENT'] as const;
 const ops: Role[] = ['MANAGER','OPERATOR'];
 const managers: Role[] = ['MANAGER'];
 const terminal = (state: string) => state === 'COMPLETED' || state === 'CANCELLED';
@@ -160,7 +159,7 @@ export class WorkflowController {
   @Post('incidents')
   async createIncident(@Req() req:Request,@Param('factoryId') raw:string,@Body() body:unknown) {
     const { factoryId,actor }=await scope(req,raw,managers);
-    const input=parse(z.strictObject({ deviceId:z.uuid(),title:note(3,160),description:descriptions.default(''),severity }),body);
+    const input=parse(incidentInput,body);
     return idempotent(req,actor,factoryId,'incident.create',input,async tx=>{
       await lockDevice(tx,factoryId,input.deviceId);
       const number=await nextNumber(tx,factoryId,'INC');
@@ -228,11 +227,12 @@ export class WorkflowController {
     });
   }
 
-  @Get('incidents/:incidentId/:section')
+  @Get(['incidents/:incidentId/alerts','incidents/:incidentId/work-orders','incidents/:incidentId/notes'])
   async incidentSection(@Req() req:Request,@Param('factoryId') raw:string,@Param('incidentId') incident:string,
-    @Param('section') section:string,@Query() query:unknown) {
+    @Query() query:unknown) {
     const { factoryId }=await scope(req,raw);
     const incidentId=id(incident);
+    const section=req.path.split('/').filter(Boolean).at(-1);
     await one(sql`SELECT id FROM incidents WHERE factory_id=${factoryId} AND id=${incidentId}`);
     if (section==='notes') {
       const q=parse(z.strictObject(paging),query);
@@ -271,9 +271,10 @@ export class WorkflowController {
   async orders(@Req() req:Request,@Param('factoryId') raw:string,@Query() query:unknown) {
     const { factoryId,actor }=await scope(req,raw);
     const q=parse(z.strictObject({ ...selection,...dated,incidentId:z.uuid().optional(),state:z.enum(orders).optional(),
-      priority:z.enum(priorities).optional(),assigneeUserId:z.uuid().optional(),overdue:boolQuery.optional(),mine:boolQuery.optional() }),query);
+      priority:z.enum(priorities).optional(),assigneeUserId:z.uuid().optional(),overdue:boolQuery.optional(),mine:boolQuery.optional(),q:z.string().trim().max(100).optional() }),query);
     await filters(factoryId,q);
     if (q.incidentId) await one(sql`SELECT id FROM incidents WHERE factory_id=${factoryId} AND id=${q.incidentId}`);
+    if(q.mine&&q.assigneeUserId&&q.assigneeUserId!==actor.id)throw invalid('Choose my assignments or a different assignee.');
     const assignee=q.mine?actor.id:q.assigneeUserId ?? null;
     return readPage(sql`${workSelect} JOIN devices d ON d.id=w.device_id WHERE w.factory_id=${factoryId}
       AND (${q.deviceId ?? null}::uuid IS NULL OR w.device_id=${q.deviceId ?? null})
@@ -284,6 +285,7 @@ export class WorkflowController {
       AND (${q.priority ?? null}::text IS NULL OR w.priority::text=${q.priority ?? null})
       AND (${q.from ?? null}::timestamptz IS NULL OR w.created_at>=${q.from ?? null})
       AND (${q.to ?? null}::timestamptz IS NULL OR w.created_at<${q.to ?? null})
+      AND strpos(lower(w.title || ' ' || w.number),lower(${q.q ?? ''}))>0
       AND (NOT ${q.overdue ?? false} OR (w.due_at<now() AND w.state NOT IN ('COMPLETED','CANCELLED')))`,sql`created_at DESC,id`,q);
   }
 
@@ -307,9 +309,7 @@ export class WorkflowController {
   @Post('work-orders')
   async createOrder(@Req() req:Request,@Param('factoryId') raw:string,@Body() body:unknown) {
     const { factoryId,actor }=await scope(req,raw,managers);
-    const data=parse(z.strictObject({ deviceId:z.uuid().optional(),incidentId:z.uuid().optional(),title:note(3,160),
-      description:descriptions.default(''),priority:z.enum(priorities).default('MEDIUM'),assigneeUserId:z.uuid().optional(),
-      dueAt:z.iso.datetime({offset:true}).optional() }),body);
+    const data=parse(orderInput,body);
     return idempotent(req,actor,factoryId,'work_order.create',data,async tx=>{
       const incident=data.incidentId ? await one(sql`SELECT device_id FROM incidents WHERE factory_id=${factoryId} AND id=${data.incidentId}`,tx) : undefined;
       const deviceId=data.deviceId ?? (incident ? String(incident.device_id) : undefined);
@@ -358,27 +358,22 @@ export class WorkflowController {
     });
   }
 
-  @Post('work-orders/:workOrderId/:command')
+  @Post(['work-orders/:workOrderId/assign','work-orders/:workOrderId/start','work-orders/:workOrderId/pause',
+    'work-orders/:workOrderId/resume','work-orders/:workOrderId/complete','work-orders/:workOrderId/cancel'])
   @HttpCode(200)
   async orderCommand(@Req() req:Request,@Param('factoryId') raw:string,@Param('workOrderId') order:string,
-    @Param('command') rawCommand:string,@Body() body:unknown) {
+    @Body() body:unknown) {
     const { factoryId,actor,role,membership_role }=await scope(req,raw);
     const orderId=id(order);
-    const command=parse(z.enum(['assign','start','pause','resume','complete','cancel','notes']),rawCommand);
+    const command=parse(z.enum(['assign','start','pause','resume','complete','cancel']),req.path.split('/').filter(Boolean).at(-1));
     return db.transaction().execute(async tx=>{
       const current=await lockEntity(tx,'work_orders',factoryId,orderId);
       const actions=allowedActions(current,actor,role,membership_role);
       const assigned=membership_role==='TECHNICIAN' && current.assignee_user_id===actor.id;
       const manager=role==='MANAGER';
-      const allowed=['assign','cancel'].includes(command)?manager:['pause','notes'].includes(command)?manager||assigned:assigned;
+      const allowed=['assign','cancel'].includes(command)?manager:command==='pause'?manager||assigned:assigned;
       if (!allowed) throw forbidden();
       if (!actions.includes(command)) throw conflict('INVALID_TRANSITION','The command is unavailable in this state.');
-      if (command==='notes') {
-        const data=parse(z.strictObject({ note:note(1,3000) }),body);
-        const event=await orderEvent(tx,factoryId,orderId,actor.id,current.state,current.state,'NOTE',data.note);
-        await recordChange(tx,req,actor,factoryId,'work_order.updated','work_order',orderId,{deviceId:current.device_id});
-        return response(camel(event));
-      }
       const transition = { assign:'ASSIGNED',start:'IN_PROGRESS',pause:'PAUSED',resume:'IN_PROGRESS',complete:'COMPLETED',cancel:'CANCELLED' }[command];
       let text:string|null=null;
       let assignee:string|null=String(current.assignee_user_id ?? '') || null;
@@ -413,6 +408,21 @@ export class WorkflowController {
       return response(camel(row));
     });
   }
+  @Post('work-orders/:workOrderId/notes')
+  async workNote(@Req() req:Request,@Param('factoryId') raw:string,@Param('workOrderId') order:string,@Body() body:unknown) {
+    const {factoryId,actor,role,membership_role}=await scope(req,raw);
+    const orderId=id(order);
+    const data=parse(z.strictObject({note:note(1,3000)}),body);
+    return db.transaction().execute(async tx=>{
+      const current=await lockEntity(tx,'work_orders',factoryId,orderId);
+      if(role!=='MANAGER'&&(membership_role!=='TECHNICIAN'||current.assignee_user_id!==actor.id))throw forbidden();
+      if(terminal(current.state))throw conflict('INVALID_TRANSITION','The order is already closed.');
+      const event=await orderEvent(tx,factoryId,orderId,actor.id,current.state,current.state,'NOTE',data.note);
+      await recordChange(tx,req,actor,factoryId,'work_order.updated','work_order',orderId,{deviceId:current.device_id});
+      return response(camel(event));
+    });
+  }
+
 }
 
 function orderEvent(tx:Tx,factoryId:string,orderId:string,actorId:string,from:string|null,to:string,action:string,note:string|null) {

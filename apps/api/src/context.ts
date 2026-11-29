@@ -98,6 +98,9 @@ export function safeError(error: unknown) {
   if (typeof error === 'object' && error !== null) {
     const code = 'code' in error ? error.code : undefined;
     if (code === '23505') return { status: 409, code: 'DUPLICATE', message: 'A record already exists with these values.' };
+    if ('message' in error && ['Query read timeout','Connection terminated due to connection timeout'].includes(String(error.message))) {
+      return { status: 503, code: 'DEPENDENCY_UNAVAILABLE', message: 'A dependency is temporarily unavailable.' };
+    }
     if (code === '57014') return { status: 504, code: 'QUERY_TIMEOUT', message: 'The query timed out.' };
     if (typeof code === 'string' && (code.startsWith('08') || ['ECONNREFUSED','ETIMEDOUT','57P01'].includes(code))) {
       return { status: 503, code: 'DEPENDENCY_UNAVAILABLE', message: 'A dependency is temporarily unavailable.' };

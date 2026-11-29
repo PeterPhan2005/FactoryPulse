@@ -9,6 +9,7 @@ x-app: &app
 x-db-env: &db-env
   DATABASE_URL: ${DATABASE_URL:-postgres://factorypulse:factorypulse-local@timescale:5432/factorypulse}
   NODE_ENV: ${NODE_ENV:-development}
+  TELEMETRY_RETENTION_DAYS: ${TELEMETRY_RETENTION_DAYS:-30}
 
 x-mqtt-env: &mqtt-env
   MQTT_URL: ${MQTT_URL:-mqtt://mosquitto:1883}
@@ -105,6 +106,7 @@ services:
       SIMULATION_ENABLED: ${SIMULATION_ENABLED:-true}
       SIM_DEVICE_LIMIT: ${SIM_DEVICE_LIMIT:-12}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      OFFLINE_SCAN_SEC: ${OFFLINE_SCAN_SEC:-2}
     healthcheck:
       test: [CMD, node, -e, 'fetch("http://127.0.0.1:9100/health/ready").then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))']
       interval: 3s

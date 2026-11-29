@@ -7,7 +7,7 @@ export type Factory = {id:string;code:string;name:string;timezone:string;role:'M
 export type Session = {user:{id:string;displayName:string;email:string;isAdmin:boolean};factories:Factory[]};
 
 export class ApiFailure extends Error {
-  constructor(readonly status:number,readonly code:string,message:string){super(message);}
+  constructor(readonly status:number,readonly code:string,message:string,readonly details?:unknown){super(message);}
 }
 
 function csrf() {
@@ -40,7 +40,7 @@ export async function request<T>(path:string,opts:{method?:string;body?:unknown;
   if (result.status===401 && !['/auth/login','/auth/csrf','/auth/logout'].includes(path) && await renew()) result=await make();
   if (result.status===204) return undefined as T;
   const payload=await result.json().catch(()=>({}));
-  if (!result.ok) throw new ApiFailure(result.status,payload.error?.code ?? 'HTTP_ERROR',payload.error?.message ?? 'Request failed.');
+  if (!result.ok) throw new ApiFailure(result.status,payload.error?.code ?? 'HTTP_ERROR',payload.error?.message ?? 'Request failed.',payload.error?.details);
   return payload as T;
 }
 export const get = async <T>(path:string,signal?:AbortSignal) => (await request<{data:T}>(path,{signal})).data;

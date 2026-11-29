@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';
-import { deviceKey, metricKey } from '../../../packages/contracts/src/telemetry.js';
+import { deviceInput, sensorInput, severity } from '../../../packages/contracts/src/rest.js';
 import { sql } from '../../../packages/db/src/connection.js';
 import { authenticate } from './auth.js';
 import { checkVersion, expectedVersion, lockDevice, recordChange } from './commands.js';
@@ -12,14 +12,10 @@ import { readPage, scopedDevice } from './reads.js';
 type Row=Record<string,unknown>;
 const name=z.string().trim().min(2).max(100);
 const code=z.string().trim().min(2).max(20).regex(/^[a-zA-Z0-9-]+$/);
-const equipment=z.enum(['MOTOR','PUMP','COMPRESSOR','CONVEYOR','CNC','FAN','OTHER']);
 const metadata=z.string().trim().max(120).nullable().optional();
 const mutableDevice={ name:name.optional(),lineId:z.uuid().optional(),manufacturer:metadata,model:metadata,serialNumber:metadata,
   expectedIntervalSec:z.int().min(1).max(300).optional(),offlineTimeoutSec:z.int().min(5).max(3600).optional(),simulationEnabled:z.boolean().optional() };
-const sensorInput=z.strictObject({metricKey,displayName:name,unit:z.enum(['°C','mm/s','kW','rpm','%','bar','A','V']),
-  minValid:z.number(),maxValid:z.number(),precision:z.int().min(0).max(4),enabled:z.boolean().default(true)});
 const ruleKind=z.enum(['THRESHOLD','OFFLINE']);
-const severity=z.enum(['INFO','WARNING','CRITICAL']);
 const mutableRule={name:z.string().trim().min(2).max(80),comparator:z.enum(['GT','LT']).optional(),threshold:z.number().optional(),
   clearThreshold:z.number().optional(),triggerCount:z.int().min(1).max(20).optional(),clearCount:z.int().min(1).max(20).optional(),
   severity,enabled:z.boolean().optional()};
@@ -155,9 +151,7 @@ export class EquipmentController {
   @Post('devices')
   async createDevice(@Req() req:Request,@Param('factoryId') raw:string,@Body() body:unknown){
     const {factoryId,actor}=await scope(req,raw,true);
-    const data=parse(z.strictObject({...mutableDevice,name,lineId:z.uuid(),deviceKey,equipmentType:equipment,
-      expectedIntervalSec:z.int().min(1).max(300),offlineTimeoutSec:z.int().min(5).max(3600),
-      simulationEnabled:z.boolean().default(false),sensors:z.array(sensorInput).min(1).max(16)}),body);
+    const data=parse(deviceInput,body);
     timeout(data.expectedIntervalSec,data.offlineTimeoutSec);demoToggle(data.simulationEnabled);
     if(!data.sensors.some(sensor=>sensor.enabled)||new Set(data.sensors.map(sensor=>sensor.metricKey)).size!==data.sensors.length){
       throw invalid('Supply unique metric keys and at least one enabled sensor.');

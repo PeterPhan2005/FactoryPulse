@@ -14,6 +14,8 @@ export DEMO_PASSWORD='FactoryPulseDemo!2026'
 export SIMULATION_ENABLED=true
 export SIM_DEVICE_LIMIT=12
 export MQTT_URL=mqtt://mosquitto:1883
+export MQTT_INGEST_USER=ingestor MQTT_INGEST_PASSWORD=demo-factorypulse-ingestor-local
+export MQTT_SIM_USER=simulator MQTT_SIM_PASSWORD=demo-factorypulse-publisher-local
 export REDIS_URL=redis://redis:6379
 export SMTP_HOST=mailpit SMTP_PORT=1025
 export SWAGGER_ENABLED=true

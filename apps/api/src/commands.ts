@@ -4,8 +4,7 @@ import { sql } from '../../../packages/db/src/connection.js';
 import { conflict, db, missing, parse, requestId, sha256 } from './context.js';
 import type { Actor, Tx } from './context.js';
 
-export const expectedVersion = z.int().positive();
-export const expected = z.strictObject({ expectedVersion });
+export { expected, expectedVersion } from '../../../packages/contracts/src/rest.js';
 
 export function checkVersion(current: number, wanted: number) {
   if (current !== wanted) throw conflict('VERSION_CONFLICT', 'The record changed. Refresh and try again.', { currentVersion: current });

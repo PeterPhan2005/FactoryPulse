@@ -26,7 +26,7 @@ async function until(check,timeout=15000){
   while(Date.now()<deadline){
     const result=await check();
     if(result)return result;
-    await delay(250);
+    await delay(600);
   }
   throw new Error('Condition did not become true before the deadline.');
 }
@@ -89,6 +89,12 @@ describe('FactoryPulse candidate images',()=>{
     expect(await query('SELECT * FROM telemetry_messages WHERE device_id=$1 LIMIT 1',[northDevice.id])).not.toHaveLength(0);
     expect((await compose('ps','--services','--status','running')).stdout.split(/\s+/)).toEqual(expect.arrayContaining(shortcuts));
     await http.get('/internal/v1/simulator/config').expect(404);
+    const internal = await compose('exec','-T','api','node','-e',
+      "fetch('http://127.0.0.1:3000/internal/v1/simulator/config',{headers:{Authorization:'Bearer invalid'}}).then(r=>console.log(r.status))");
+    expect(internal.stdout.trim()).toBe('401');
+    const crossOrigin = await http.post('/api/v1/auth/login').set('Origin','http://localhost:14000')
+      .send({email:'viewer@factorypulse.demo',password:'unused'}).expect(403);
+    expect(crossOrigin.body.error.code).toBe('ORIGIN_REJECTED');
     await send('get',F+'/devices',{session:other,expected:404});
     await send('post',F+'/incidents',{session:tech,expected:403,body:{}});
     await http.get('/api/docs-json').expect(200).expect(res=>expect(res.body.paths['/api/v1/factories/{factoryId}/dashboard/overview']).toBeDefined());
@@ -141,6 +147,38 @@ describe('FactoryPulse candidate images',()=>{
     await until(async()=>await readCount(barrier.messageId)===1);
     for(const packet of [unknown,wrong,outOfRange])expect(await readCount(packet.messageId)).toBe(0);
   },30000);
+
+  test('broker rejects anonymous and retained telemetry and enforces a read-only ingestor ACL',async()=>{
+    const clients=[];
+    const setup=(options)=>{
+      const connection=mqttConnect(broker,{protocolVersion:4,reconnectPeriod:0,connectTimeout:2500,...options});
+      connection.on('error',()=>{});
+      clients.push(connection);
+      return connection;
+    };
+    try{
+      const anonymous=setup({clientId:'factorypulse-test-anonymous'});
+      let denied=false;
+      anonymous.on('error',()=>{denied=true;});
+      await until(()=>denied);
+      const readOnly=setup({username:'ingestor',password:'demo-factorypulse-ingestor-local'});
+      await until(()=>readOnly.connected);
+      const write=makePacket(70);
+      await readOnly.publishAsync(topic(write.deviceKey),JSON.stringify(write),{qos:1});
+      const retentionProbe=setup({username:'test-publisher',password:'demo-factorypulse-test-publisher'});
+      await until(()=>retentionProbe.connected);
+      let disconnected=false;
+      retentionProbe.once('close',()=>{disconnected=true;});
+      const retained=makePacket(70);
+      void retentionProbe.publishAsync(topic(retained.deviceKey),JSON.stringify(retained),{qos:1,retain:true}).catch(()=>{});
+      await until(()=>disconnected);
+      const barrier=makePacket(66);
+      await publish(barrier);
+      await until(async()=>await readCount(barrier.messageId)===1);
+      expect(await readCount(write.messageId)).toBe(0);
+      expect(await readCount(retained.messageId)).toBe(0);
+    } finally { await Promise.all(clients.map(connection=>connection.endAsync(true))); }
+  },20000);
 
   test('evaluates hysteresis, sends scoped hints and email, and guards corrective workflow',async()=>{
     const rule=await data('post',F+'/devices/'+device.id+'/rules',{session:manager,expected:201,body:{
@@ -281,6 +319,46 @@ describe('FactoryPulse candidate images',()=>{
     expect(status.connectivity).toBe('OFFLINE');
     await until(async()=>(await data('get',path+'/'+queued.id,{session:manager})).state==='COMPLETED',18000);
     await until(async()=>(await data('get',F+'/alerts/'+offline.id,{session:manager})).clearReason==='DEVICE_RECONNECTED',12000);
+  },60000);
+
+  test('runs duplicate and out-of-order scenarios through the real simulator publisher',async()=>{
+    const available=await data('get',F+'/devices?simulationEnabled=true',{session:manager});
+    const selected=available.find(item=>item.deviceKey==='north-l3-m03');
+    const path=F+'/devices/'+selected.id+'/simulator/scenarios';
+    const duplicateCount=async()=>{
+      const result=await compose('exec','-T','ingestion','node','-e',
+        "fetch('http://127.0.0.1:9101/metrics').then(r=>r.text()).then(t=>console.log(t))");
+      return Number(result.stdout.match(/factorypulse_mqtt_messages_total\{outcome="duplicate"\} (\d+)/)?.[1]??0);
+    };
+    const before=await duplicateCount();
+    const duplicate=await data('post',path,{session:manager,key:managerKey(),expected:201,body:{type:'DUPLICATE',durationSec:11}});
+    await until(async()=>await duplicateCount()>before,18000);
+    await until(async()=>(await data('get',path+'/'+duplicate.id,{session:manager})).state==='COMPLETED',16000);
+    const order=await data('post',path,{session:manager,key:managerKey(),expected:201,body:{type:'OUT_OF_ORDER',durationSec:15}});
+    const late=await until(async()=>(await query(
+      "SELECT message_id FROM telemetry_messages WHERE device_id=$1 AND disposition='LATE' AND received_at >=$2 LIMIT 1",
+      [selected.id,order.requestedAt]))[0],18000);
+    expect(await readCount(late.message_id)).toBe(4);
+    const current=await data('get',path+'/'+order.id,{session:manager});
+    if(current.state==='RUNNING')await send('post',path+'/'+order.id+'/stop',{session:manager,body:{expectedVersion:current.version}});
+  },50000);
+
+  test('fails an expired simulation lease and allows a restarted simulator to regain readiness',async()=>{
+    const available=await data('get',F+'/devices?simulationEnabled=true',{session:manager});
+    const selected=available.find(item=>item.deviceKey==='north-l2-m03');
+    const path=F+'/devices/'+selected.id+'/simulator/scenarios';
+    const queued=await data('post',path,{session:manager,key:managerKey(),expected:201,body:{type:'NORMAL',durationSec:60}});
+    const detail=path+'/'+queued.id;
+    await until(async()=>(await data('get',detail,{session:manager})).state==='RUNNING');
+    await compose('stop','-t','4','simulator');
+    try{
+      const failed=await until(async()=>{
+        const scenario=await data('get',detail,{session:manager});
+        return scenario.state==='FAILED'?scenario:undefined;
+      },25000);
+      expect(failed.failureReason).toBe('Simulator lease expired');
+    }finally{await compose('start','simulator');}
+    await until(async()=>(await data('get',F+'/simulator/status',{session:manager})).connected,20000);
   },60000);
 
   test('drops an expired test chunk without deleting recent readings',async()=>{

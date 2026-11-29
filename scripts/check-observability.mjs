@@ -18,6 +18,13 @@ await retry(async () => {
   const active = targets.data.activeTargets;
   return ['api','ingestion','worker','simulator'].every(job => active.some(target => target.labels.job === job && target.health === 'up'));
 });
+const seriesUrl = new URL('/api/v1/series', prometheus);
+seriesUrl.searchParams.set('match[]','{__name__=~"factorypulse_.*"}');
+const series = await (await fetch(seriesUrl)).json();
+const labelNames = ['factoryId','factory_id','userId','user_id','deviceId','device_id'];
+assert.ok(series.data.length > 0);
+assert.ok(series.data.every(labels => labelNames.every(label => !(label in labels))),
+  'FactoryPulse metrics exclude user, factory and device IDs');
 const readings = await (await fetch(prometheus + '/api/v1/query?query=factorypulse_mqtt_readings_total')).json();
 assert.ok(readings.data.result.some(series => Number(series.value[1]) > 0), 'Ingestion publishes a real reading counter');
 

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import pg from 'pg';
+import { retentionDays } from '../../config/src/telemetry.js';
 
 const directory = resolve('db/migrations');
 const connectionString = process.env.DATABASE_URL;
@@ -49,6 +50,14 @@ try {
       throw error;
     }
   }
+
+  const retention = retentionDays();
+  await client.query(`
+    SELECT alter_job(job_id, config => config || jsonb_build_object('drop_after', make_interval(days => $1::int)))
+    FROM timescaledb_information.jobs
+    WHERE proc_name = 'policy_retention' AND hypertable_name = 'telemetry_readings'
+      AND (config ->> 'drop_after')::interval IS DISTINCT FROM make_interval(days => $1::int)
+  `, [retention]);
 } finally {
   await client.end();
 }

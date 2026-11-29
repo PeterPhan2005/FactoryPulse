@@ -3,9 +3,10 @@ import { Body, Controller, Get, HttpCode, Param, Post, Query, Req } from '@nestj
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { z } from 'zod';
+import { integer } from '../../../packages/config/src/runtime.js';
 import { sql } from '../../../packages/db/src/connection.js';
 import { claimInput, finishInput, heartbeatInput } from '../../../packages/contracts/src/simulator.js';
-import { scenarioTypes } from '../../../packages/contracts/src/telemetry.js';
+import { startInput } from '../../../packages/contracts/src/rest.js';
 import { authenticate } from './auth.js';
 import { checkVersion, expected, idempotent, lockDevice, recordChange } from './commands.js';
 import { ApiError, camel, conflict, db, factoryScope, id, internalToken, invalid, missing, pageResponse, paging,
@@ -14,10 +15,6 @@ import type { Tx } from './context.js';
 
 const scenarioStates = ['QUEUED', 'RUNNING', 'COMPLETED', 'CANCELLED', 'FAILED'] as const;
 const scenarioQuery = z.strictObject({ ...paging, deviceId: z.uuid().optional(), state: z.enum(scenarioStates).optional() });
-const startInput = z.strictObject({
-  type: z.enum(scenarioTypes), durationSec: z.int().min(10).max(300),
-  params: z.strictObject({ target: z.number().optional() }).default({}),
-});
 const targetMetric = new Map([['OVERHEAT','temperature_c'],['POWER_SPIKE','power_kw'],['VIBRATION_SPIKE','vibration_mm_s']]);
 
 function requireInternal(req: Request) {
@@ -237,7 +234,7 @@ export class SimulatorController {
           throw invalid('Scenario target is outside the enabled sensor range.');
         }
       }
-      if (data.type === 'OFFLINE' && data.durationSec <= selected.rows[0].offline_timeout_sec + 2) {
+      if (data.type === 'OFFLINE' && data.durationSec <= selected.rows[0].offline_timeout_sec + integer('OFFLINE_SCAN_SEC',2,1,10)) {
         throw invalid('Offline duration must exceed the timeout plus the scan interval.');
       }
       const { rows } = await sql<Record<string, unknown>>`INSERT INTO simulator_scenarios(factory_id,device_id,type,duration_sec,params_json,requested_by)

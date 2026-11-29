@@ -4,6 +4,7 @@ import { hash, verify } from '@node-rs/argon2';
 import { jwtVerify, SignJWT } from 'jose';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { loginInput } from '../../../packages/contracts/src/rest.js';
 import { sql } from '../../../packages/db/src/connection.js';
 import { ApiError, appOrigin, csrfSecret, db, jwtSecret, limit, parse, response, secureCookies, sha256 } from './context.js';
 import type { Actor } from './context.js';
@@ -15,9 +16,7 @@ const baseCookie = { secure: secureCookies, sameSite: 'lax' as const };
 const refreshPath = '/api/v1/auth';
 const refreshLifetime = 7 * 24 * 60 * 60 * 1000;
 const accessLifetime = 15 * 60 * 1000;
-const emailSchema = z.email().trim().toLowerCase().max(254);
 export const newPassword = z.string().min(12).max(128);
-const loginInput = z.strictObject({ email: emailSchema, password: z.string().min(1).max(128) });
 const empty = z.strictObject({});
 const dummyHash = hash(randomBytes(32).toString('hex'));
 

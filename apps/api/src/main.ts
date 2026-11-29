@@ -16,6 +16,7 @@ import { IdentityController, InboxController } from './identity.js';
 import { ReportsController } from './reports.js';
 import { EquipmentController } from './equipment.js';
 import { MaintenanceController } from './maintenance.js';
+import { enrichOpenApi } from './openapi.js';
 import { ReadsController } from './reads.js';
 import { startRealtime } from './realtime.js';
 import { InternalSimulatorController, SimulatorController } from './simulator.js';
@@ -80,8 +81,8 @@ app.use((req:Request,res:Response,next:NextFunction)=>{
 app.use(json({limit:'64kb',strict:true}));
 app.useGlobalFilters(new Errors());
 if (docs) {
-  const config=new DocumentBuilder().setTitle('FactoryPulse API').setVersion('1.0').addCookieAuth('fp_access').build();
-  SwaggerModule.setup('api/docs',app,()=>SwaggerModule.createDocument(app,config),{jsonDocumentUrl:'/api/docs-json'});
+  const config=new DocumentBuilder().setTitle('FactoryPulse API').setVersion('1.0').addCookieAuth('fp_access',undefined,'accessCookie').addCookieAuth('fp_refresh',undefined,'refreshCookie').build();
+  SwaggerModule.setup('api/docs',app,()=>enrichOpenApi(SwaggerModule.createDocument(app,config)),{jsonDocumentUrl:'/api/docs-json'});
 }
 
 void redis.connect().catch(()=>log('api.redis_connect_failed'));

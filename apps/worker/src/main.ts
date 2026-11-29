@@ -2,6 +2,7 @@ import { createClient } from 'redis';
 import nodemailer from 'nodemailer';
 import { Counter, Gauge } from 'prom-client';
 import { checkDatabase, connect, sql } from '../../../packages/db/src/connection.js';
+import { retentionDays } from '../../../packages/config/src/telemetry.js';
 import { scanOffline } from '../../../packages/domain/src/ingestion.js';
 import { integer, log, required, serviceHealth, shutdown } from '../../../packages/config/src/runtime.js';
 
@@ -213,7 +214,7 @@ async function maintenance() {
 async function housekeeping() {
   await sql`
     DELETE FROM telemetry_messages WHERE message_id IN (SELECT message_id FROM telemetry_messages
-      WHERE observed_at < now() - INTERVAL '32 days' AND received_at < now() - INTERVAL '2 days'
+      WHERE observed_at < now() - make_interval(days => ${retentionDays() + 2}) AND received_at < now() - INTERVAL '2 days'
       ORDER BY received_at LIMIT 1000)
   `.execute(db);
   await sql`DELETE FROM idempotency_keys WHERE id IN (SELECT id FROM idempotency_keys WHERE expires_at < now() LIMIT 1000)`.execute(db);
