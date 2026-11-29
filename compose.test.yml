@@ -1,0 +1,35 @@
+services:
+  timescale:
+    networks: [backend, testhost]
+    ports: ['127.0.0.1:${TEST_DB_PORT:-15432}:5432']
+    environment:
+      POSTGRES_DB: factorypulse_test
+      POSTGRES_USER: factorypulse
+      POSTGRES_PASSWORD: factorypulse-test
+
+  init:
+    environment:
+      SEED_DEMO_DATA: 'true'
+
+  mosquitto:
+    networks: [backend, testhost]
+    ports: ['127.0.0.1:${TEST_MQTT_PORT:-11883}:1883']
+    environment:
+      NODE_ENV: test
+      MQTT_TEST_USER: test-publisher
+      MQTT_TEST_PASSWORD: demo-factorypulse-test-publisher
+
+  ingestion:
+    environment:
+      MQTT_INGEST_CLIENT_ID: factorypulse-ingestion-test
+
+  worker:
+    environment:
+      MAINTENANCE_SCAN_SEC: '2'
+
+  simulator:
+    environment:
+      SIM_RANDOM_SEED: '42'
+
+networks:
+  testhost:

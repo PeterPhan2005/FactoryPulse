@@ -1,0 +1,1 @@
+{"name":"@factorypulse/db","version":"0.1.0","private":true,"type":"module","dependencies":{"@node-rs/argon2":"2.2.2","kysely":"0.28.17","pg":"8.22.0"}}

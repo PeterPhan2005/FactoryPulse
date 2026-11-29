@@ -1,0 +1,85 @@
+name: FactoryPulse verification and delivery
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      FACTORYPULSE_BACKEND_IMAGE: factorypulse-backend:candidate
+      FACTORYPULSE_WEB_IMAGE: factorypulse-web:candidate
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.22.2'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify
+
+      - name: Save verified image IDs and layers
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p release
+          docker image inspect --format '{{.Id}}' "$FACTORYPULSE_BACKEND_IMAGE" "$FACTORYPULSE_WEB_IMAGE" > release/image-ids
+          docker save "$FACTORYPULSE_BACKEND_IMAGE" "$FACTORYPULSE_WEB_IMAGE" | gzip > release/images.tar.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: verified-images
+          path: release
+          retention-days: 2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: verification-failure
+          path: |
+            test-results/compose.log
+            test-results/**/*.png
+          if-no-files-found: ignore
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-images
+          path: release
+      - name: Push verified images with the commit SHA
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gzip -dc release/images.tar.gz | docker load
+          docker image inspect --format '{{.Id}}' factorypulse-backend:candidate factorypulse-web:candidate > release/loaded-ids
+          diff release/image-ids release/loaded-ids
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          registry="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for service in backend web; do
+            image="$registry/$service:$GITHUB_SHA"
+            docker tag "factorypulse-$service:candidate" "$image"
+            docker push "$image"
+            docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image" |
+              awk -v prefix="$registry/$service@" 'index($0,prefix)==1 {print;found=1} END {if (!found) exit 1}' >> release/digests
+          done
+          cat release/digests >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ghcr-digests
+          path: release/digests

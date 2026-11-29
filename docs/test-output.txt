@@ -1,0 +1,104 @@
+
+> factorypulse@0.1.0 verify
+> node --check src/server.mjs && node --check src/domain.mjs && node --check public/app.js && npm test
+
+
+> factorypulse@0.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# (node:1149) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: authentication, cookies, CSRF, role and factory isolation
+ok 1 - authentication, cookies, CSRF, role and factory isolation
+  ---
+  duration_ms: 287.007849
+  type: 'test'
+  ...
+# Subtest: telemetry validation, dedup and identity collision
+ok 2 - telemetry validation, dedup and identity collision
+  ---
+  duration_ms: 3.869598
+  type: 'test'
+  ...
+# Subtest: out-of-order history does not regress latest state or rule streak
+ok 3 - out-of-order history does not regress latest state or rule streak
+  ---
+  duration_ms: 6.971057
+  type: 'test'
+  ...
+# Subtest: threshold streak, hysteresis, active rule guard and incident creation
+ok 4 - threshold streak, hysteresis, active rule guard and incident creation
+  ---
+  duration_ms: 12.041056
+  type: 'test'
+  ...
+# Subtest: acknowledge and create assigned work order; guard incident resolution
+ok 5 - acknowledge and create assigned work order; guard incident resolution
+  ---
+  duration_ms: 12.411194
+  type: 'test'
+  ...
+# Subtest: assigned technician workflow, optimistic concurrency and repair notes
+ok 6 - assigned technician workflow, optimistic concurrency and repair notes
+  ---
+  duration_ms: 10.643918
+  type: 'test'
+  ...
+# Subtest: threshold recovery clears alert, manager resolves incident, never auto-resolves
+ok 7 - threshold recovery clears alert, manager resolves incident, never auto-resolves
+  ---
+  duration_ms: 8.006659
+  type: 'test'
+  ...
+# Subtest: offline timeout and reconnect, late packet never refreshes heartbeat
+ok 8 - offline timeout and reconnect, late packet never refreshes heartbeat
+  ---
+  duration_ms: 19.4741
+  type: 'test'
+  ...
+# Subtest: preventive schedule generates one occurrence and advances fixed calendar
+ok 9 - preventive schedule generates one occurrence and advances fixed calendar
+  ---
+  duration_ms: 5.130069
+  type: 'test'
+  ...
+# Subtest: analytics durations reconcile, gaps null, reports not fake and notifications scoped
+ok 10 - analytics durations reconcile, gaps null, reports not fake and notifications scoped
+  ---
+  duration_ms: 7.112491
+  type: 'test'
+  ...
+# Subtest: simulator generates real packets, duplicate and out-of-order scenarios
+ok 11 - simulator generates real packets, duplicate and out-of-order scenarios
+  ---
+  duration_ms: 309.487812
+  type: 'test'
+  ...
+# Subtest: SQLite restart preserves packets, live state and session
+ok 12 - SQLite restart preserves packets, live state and session
+  ---
+  duration_ms: 279.803669
+  type: 'test'
+  ...
+# Subtest: manual creation supports persisted idempotency keys
+ok 13 - manual creation supports persisted idempotency keys
+  ---
+  duration_ms: 5.749835
+  type: 'test'
+  ...
+# Subtest: live HTTP scenario control, SSE and automatic overheat/recovery
+ok 14 - live HTTP scenario control, SSE and automatic overheat/recovery
+  ---
+  duration_ms: 310.590125
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1651.249128

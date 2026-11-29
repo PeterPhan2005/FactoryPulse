@@ -1,0 +1,220 @@
+x-app: &app
+  image: ${FACTORYPULSE_BACKEND_IMAGE:-factorypulse-backend:local}
+  build:
+    context: .
+    dockerfile: infra/Dockerfiles/backend.Dockerfile
+  restart: unless-stopped
+  networks: [backend]
+
+x-db-env: &db-env
+  DATABASE_URL: ${DATABASE_URL:-postgres://factorypulse:factorypulse-local@timescale:5432/factorypulse}
+  NODE_ENV: ${NODE_ENV:-development}
+
+x-mqtt-env: &mqtt-env
+  MQTT_URL: ${MQTT_URL:-mqtt://mosquitto:1883}
+
+x-ingest-creds: &ingest-creds
+  MQTT_INGEST_USER: ${MQTT_INGEST_USER:-ingestor}
+  MQTT_INGEST_PASSWORD: ${MQTT_INGEST_PASSWORD:-demo-factorypulse-ingestor-local}
+
+x-sim-creds: &sim-creds
+  MQTT_SIM_USER: ${MQTT_SIM_USER:-simulator}
+  MQTT_SIM_PASSWORD: ${MQTT_SIM_PASSWORD:-demo-factorypulse-publisher-local}
+
+services:
+  timescale:
+    image: timescale/timescaledb:2.24.0-pg17
+    networks: [backend]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-factorypulse}
+      POSTGRES_USER: ${POSTGRES_USER:-factorypulse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-factorypulse-local}
+      TS_TUNE_MEMORY: 512MB
+      TS_TUNE_NUM_CPUS: 2
+      TS_TUNE_MAX_CONNS: 60
+    shm_size: 256mb
+    volumes: [timescale:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7.4.5-alpine
+    networks: [backend]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.22
+    networks: [backend]
+    environment:
+      <<: [*ingest-creds, *sim-creds]
+      NODE_ENV: ${NODE_ENV:-development}
+    entrypoint: [sh, /mosquitto/entrypoint.sh]
+    volumes:
+      - ./infra/mosquitto/entrypoint.sh:/mosquitto/entrypoint.sh:ro
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - broker:/mosquitto/data
+    healthcheck:
+      test: [CMD-SHELL, 'nc -z localhost 1883']
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    networks: [backend, frontend]
+    ports: ['127.0.0.1:${MAILPIT_PORT:-8025}:8025']
+    environment:
+      MP_MAX_MESSAGES: '1000'
+
+  init:
+    <<: *app
+    restart: 'no'
+    depends_on:
+      timescale:
+        condition: service_healthy
+    command: [sh, -ec, 'node dist/packages/db/src/migrate.js && node dist/packages/db/src/seed.js']
+    environment:
+      <<: *db-env
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-FactoryPulseDemo!2026}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+
+  api:
+    <<: *app
+    networks: [backend, frontend]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *db-env
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      JWT_SECRET: ${JWT_SECRET:-demo-factorypulse-access-secret-local}
+      CSRF_SECRET: ${CSRF_SECRET:-demo-factorypulse-csrf-signing-local}
+      SIM_INTERNAL_TOKEN: ${SIM_INTERNAL_TOKEN:-demo-factorypulse-internal-auth-local}
+      SIMULATION_ENABLED: ${SIMULATION_ENABLED:-true}
+      SIM_DEVICE_LIMIT: ${SIM_DEVICE_LIMIT:-12}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:9100/health/ready").then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  ingestion:
+    <<: *app
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      mosquitto:
+        condition: service_healthy
+    command: [node, dist/apps/ingestion/src/main.js]
+    environment:
+      <<: [*db-env, *mqtt-env, *ingest-creds]
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      MAX_LIVE_AGE_SEC: ${MAX_LIVE_AGE_SEC:-}
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:9101/health/ready").then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    <<: *app
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    command: [node, dist/apps/worker/src/main.js]
+    environment:
+      <<: *db-env
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      OFFLINE_SCAN_SEC: ${OFFLINE_SCAN_SEC:-2}
+      MAINTENANCE_SCAN_SEC: ${MAINTENANCE_SCAN_SEC:-30}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      MAIL_FROM: ${MAIL_FROM:-factorypulse@factorypulse.demo}
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:9102/health/ready").then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  simulator:
+    <<: *app
+    depends_on:
+      api:
+        condition: service_healthy
+      ingestion:
+        condition: service_healthy
+    command: [node, dist/apps/simulator/src/main.js]
+    environment:
+      <<: [*mqtt-env, *sim-creds]
+      NODE_ENV: ${NODE_ENV:-development}
+      SIMULATION_ENABLED: ${SIMULATION_ENABLED:-true}
+      SIM_INTERNAL_ORIGIN: http://api:3000
+      SIM_INTERNAL_TOKEN: ${SIM_INTERNAL_TOKEN:-demo-factorypulse-internal-auth-local}
+      SIM_RANDOM_SEED: ${SIM_RANDOM_SEED:-42}
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:9103/health/ready").then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    image: ${FACTORYPULSE_WEB_IMAGE:-factorypulse-web:local}
+    build:
+      context: .
+      dockerfile: infra/Dockerfiles/web.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [frontend]
+    ports: ['127.0.0.1:${WEB_PORT:-8080}:8080']
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/api/v1/health/ready']
+      interval: 5s
+      timeout: 4s
+      retries: 15
+
+  prometheus:
+    image: quay.io/prometheus/prometheus:v3.5.0
+    profiles: [observability]
+    networks: [backend, frontend]
+    ports: ['127.0.0.1:${PROMETHEUS_PORT:-9090}:9090']
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus:/prometheus
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    profiles: [observability]
+    networks: [frontend]
+    ports: ['127.0.0.1:${GRAFANA_PORT:-3001}:3000']
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-factorypulse-grafana-local}
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+
+networks:
+  backend:
+    internal: true
+  frontend:
+
+volumes:
+  timescale:
+  broker:
+  prometheus:
+  grafana:

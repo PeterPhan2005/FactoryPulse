@@ -1,0 +1,12 @@
+data/
+node_modules/
+.env
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.DS_Store
+dist/
+playwright-report/
+test-results/
+BLUEPRINT.md
+TASKS.md

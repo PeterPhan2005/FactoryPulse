@@ -1,0 +1,19 @@
+services:
+  init:
+    build: !reset null
+    image: ${FACTORYPULSE_BACKEND_IMAGE:?Set a published backend SHA tag or digest}
+  api:
+    build: !reset null
+    image: ${FACTORYPULSE_BACKEND_IMAGE:?Set a published backend SHA tag or digest}
+  ingestion:
+    build: !reset null
+    image: ${FACTORYPULSE_BACKEND_IMAGE:?Set a published backend SHA tag or digest}
+  worker:
+    build: !reset null
+    image: ${FACTORYPULSE_BACKEND_IMAGE:?Set a published backend SHA tag or digest}
+  simulator:
+    build: !reset null
+    image: ${FACTORYPULSE_BACKEND_IMAGE:?Set a published backend SHA tag or digest}
+  web:
+    build: !reset null
+    image: ${FACTORYPULSE_WEB_IMAGE:?Set a published web SHA tag or digest}
