@@ -1,0 +1,310 @@
+commit=c7ee25a4027dbcbd8597adf11d35270f58138562 project=fpevidence-45742
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.53kB done
+#1 DONE 0.0s
+
+#2 [web internal] load build definition from web.Dockerfile
+#2 transferring dockerfile: 384B done
+#2 DONE 0.0s
+
+#3 [api internal] load build definition from backend.Dockerfile
+#3 transferring dockerfile: 583B done
+#3 DONE 0.0s
+
+#4 [api internal] load metadata for docker.io/library/node:22.22.2-alpine
+#4 ...
+
+#5 [web internal] load metadata for docker.io/library/nginx:1.28.2-alpine
+#5 DONE 0.7s
+
+#4 [api internal] load metadata for docker.io/library/node:22.22.2-alpine
+#4 DONE 0.8s
+
+#6 [web internal] load .dockerignore
+#6 transferring context: 118B done
+#6 DONE 0.0s
+
+#7 [api internal] load build context
+#7 transferring context: 4.32kB done
+#7 DONE 0.0s
+
+#8 [web build 1/7] FROM docker.io/library/node:22.22.2-alpine@sha256:8ea2348b068a9544dae7317b4f3aafcdc032df1647bb7d768a05a5cad1a7683f
+#8 resolve docker.io/library/node:22.22.2-alpine@sha256:8ea2348b068a9544dae7317b4f3aafcdc032df1647bb7d768a05a5cad1a7683f 0.0s done
+#8 DONE 0.0s
+
+#9 [api build 4/7] COPY packages ./packages
+#9 CACHED
+
+#10 [api build 7/7] RUN npm exec -- tsc && npm prune --omit=dev --ignore-scripts
+#10 CACHED
+
+#11 [api build 6/7] RUN npm ci --ignore-scripts
+#11 CACHED
+
+#12 [api build 3/7] COPY package.json package-lock.json tsconfig.json ./
+#12 CACHED
+
+#13 [api build 5/7] COPY apps ./apps
+#13 CACHED
+
+#14 [api stage-1 5/6] COPY --chown=node:node package.json ./
+#14 CACHED
+
+#15 [api stage-1 4/6] COPY --from=build --chown=node:node /app/dist ./dist
+#15 CACHED
+
+#16 [api stage-1 3/6] COPY --from=build --chown=node:node /app/node_modules ./node_modules
+#16 CACHED
+
+#17 [api stage-1 6/6] COPY --chown=node:node db/migrations ./db/migrations
+#17 CACHED
+
+#18 [web stage-1 1/3] FROM docker.io/library/nginx:1.28.2-alpine@sha256:5b4900b042ccfa8b0a73df622c3a60f2322faeb2be800cbee5aa7b44d241649e
+#18 resolve docker.io/library/nginx:1.28.2-alpine@sha256:5b4900b042ccfa8b0a73df622c3a60f2322faeb2be800cbee5aa7b44d241649e 0.0s done
+#18 DONE 0.0s
+
+#19 [web internal] load build context
+#19 transferring context: 4.04kB done
+#19 DONE 0.0s
+
+#20 [web build 7/7] RUN npm run build -w @factorypulse/web
+#20 CACHED
+
+#21 [web stage-1 2/3] COPY infra/nginx/default.conf /etc/nginx/conf.d/default.conf
+#21 CACHED
+
+#22 [web build 2/7] WORKDIR /app
+#22 CACHED
+
+#23 [web build 5/7] COPY apps ./apps
+#23 CACHED
+
+#24 [web build 4/7] COPY packages ./packages
+#24 CACHED
+
+#25 [web build 6/7] RUN npm ci --ignore-scripts
+#25 CACHED
+
+#26 [web build 3/7] COPY package.json package-lock.json ./
+#26 CACHED
+
+#27 [web stage-1 3/3] COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+#27 CACHED
+
+#28 [web] exporting to image
+#28 exporting layers done
+#28 exporting manifest sha256:c344928833208b30660ef6c76607e335bb46a048453ea3b14311ceaebe5e122d
+#28 exporting manifest sha256:c344928833208b30660ef6c76607e335bb46a048453ea3b14311ceaebe5e122d done
+#28 exporting config sha256:218863b454a453995e4d7a75d92e867579bc70a2c4056e5689bbba698edd4fc6 done
+#28 exporting attestation manifest sha256:63b722066fa25971b15b27e60e013ba124465af3ebd7f0420181028476405e62 0.0s done
+#28 exporting manifest list sha256:99899e4cc3445b592736dec10092a753aaf00e3dab9f26c40587752f6740c8f1 done
+#28 naming to docker.io/library/factorypulse-web:fpevidence-45742 done
+#28 unpacking to docker.io/library/factorypulse-web:fpevidence-45742 done
+#28 DONE 0.1s
+
+#29 [api] exporting to image
+#29 exporting layers done
+#29 exporting manifest sha256:2203a261844113ca014c920fcd5bff21f4e3bb52c5d6fbe9fbc2d81cc94973cc 0.0s done
+#29 exporting config sha256:46c7b2900c4d648f02cc42817d0970bccd4b31a5589dea4a7eccac12fd1cda94 done
+#29 exporting attestation manifest sha256:32f35bf48676dce415135ba10f787e03f423d73a2b09d0cde072fbe6691e0035 0.0s done
+#29 exporting manifest list sha256:74ec9376f9cc3cdc3bc781d2fea5b9e8c8e0b2411c824941a1e29a681d930ab1 done
+#29 naming to docker.io/library/factorypulse-backend:fpevidence-45742 done
+#29 unpacking to docker.io/library/factorypulse-backend:fpevidence-45742 done
+#29 DONE 0.1s
+
+#30 [api] resolving provenance for metadata file
+#30 DONE 0.0s
+
+#31 [web] resolving provenance for metadata file
+#31 DONE 0.0s
+ factorypulse-backend:fpevidence-45742  Built
+ factorypulse-web:fpevidence-45742  Built
+ Network fpevidence-45742_testhost  Creating
+ Network fpevidence-45742_testhost  Created
+ Network fpevidence-45742_backend  Creating
+ Network fpevidence-45742_backend  Created
+ Network fpevidence-45742_frontend  Creating
+ Network fpevidence-45742_frontend  Created
+ Volume fpevidence-45742_broker  Creating
+ Volume fpevidence-45742_broker  Created
+ Volume fpevidence-45742_timescale  Creating
+ Volume fpevidence-45742_timescale  Created
+ Volume fpevidence-45742_grafana  Creating
+ Volume fpevidence-45742_grafana  Created
+ Volume fpevidence-45742_prometheus  Creating
+ Volume fpevidence-45742_prometheus  Created
+ Container fpevidence-45742-grafana-1  Creating
+ Container fpevidence-45742-mosquitto-1  Creating
+ Container fpevidence-45742-timescale-1  Creating
+ Container fpevidence-45742-prometheus-1  Creating
+ Container fpevidence-45742-mailpit-1  Creating
+ Container fpevidence-45742-redis-1  Creating
+ Container fpevidence-45742-mailpit-1  Created
+ Container fpevidence-45742-grafana-1  Created
+ Container fpevidence-45742-prometheus-1  Created
+ Container fpevidence-45742-mosquitto-1  Created
+ Container fpevidence-45742-timescale-1  Created
+ Container fpevidence-45742-init-1  Creating
+ Container fpevidence-45742-redis-1  Created
+ Container fpevidence-45742-init-1  Created
+ Container fpevidence-45742-worker-1  Creating
+ Container fpevidence-45742-ingestion-1  Creating
+ Container fpevidence-45742-api-1  Creating
+ Container fpevidence-45742-ingestion-1  Created
+ Container fpevidence-45742-api-1  Created
+ Container fpevidence-45742-web-1  Creating
+ Container fpevidence-45742-simulator-1  Creating
+ Container fpevidence-45742-worker-1  Created
+ Container fpevidence-45742-web-1  Created
+ Container fpevidence-45742-simulator-1  Created
+ Container fpevidence-45742-timescale-1  Starting
+ Container fpevidence-45742-mosquitto-1  Starting
+ Container fpevidence-45742-grafana-1  Starting
+ Container fpevidence-45742-mailpit-1  Starting
+ Container fpevidence-45742-redis-1  Starting
+ Container fpevidence-45742-prometheus-1  Starting
+ Container fpevidence-45742-redis-1  Started
+ Container fpevidence-45742-grafana-1  Started
+ Container fpevidence-45742-mailpit-1  Started
+ Container fpevidence-45742-prometheus-1  Started
+ Container fpevidence-45742-timescale-1  Started
+ Container fpevidence-45742-timescale-1  Waiting
+ Container fpevidence-45742-mosquitto-1  Started
+ Container fpevidence-45742-timescale-1  Healthy
+ Container fpevidence-45742-init-1  Starting
+ Container fpevidence-45742-init-1  Started
+ Container fpevidence-45742-init-1  Waiting
+ Container fpevidence-45742-redis-1  Waiting
+ Container fpevidence-45742-init-1  Waiting
+ Container fpevidence-45742-mosquitto-1  Waiting
+ Container fpevidence-45742-init-1  Waiting
+ Container fpevidence-45742-mosquitto-1  Healthy
+ Container fpevidence-45742-redis-1  Healthy
+ Container fpevidence-45742-init-1  Exited
+ Container fpevidence-45742-worker-1  Starting
+ Container fpevidence-45742-init-1  Exited
+ Container fpevidence-45742-api-1  Starting
+ Container fpevidence-45742-init-1  Exited
+ Container fpevidence-45742-ingestion-1  Starting
+ Container fpevidence-45742-ingestion-1  Started
+ Container fpevidence-45742-worker-1  Started
+ Container fpevidence-45742-api-1  Started
+ Container fpevidence-45742-api-1  Waiting
+ Container fpevidence-45742-ingestion-1  Waiting
+ Container fpevidence-45742-api-1  Waiting
+ Container fpevidence-45742-ingestion-1  Healthy
+ Container fpevidence-45742-api-1  Healthy
+ Container fpevidence-45742-web-1  Starting
+ Container fpevidence-45742-api-1  Healthy
+ Container fpevidence-45742-simulator-1  Starting
+ Container fpevidence-45742-simulator-1  Started
+ Container fpevidence-45742-web-1  Started
+ Container fpevidence-45742-timescale-1  Waiting
+ Container fpevidence-45742-prometheus-1  Waiting
+ Container fpevidence-45742-simulator-1  Waiting
+ Container fpevidence-45742-worker-1  Waiting
+ Container fpevidence-45742-mosquitto-1  Waiting
+ Container fpevidence-45742-grafana-1  Waiting
+ Container fpevidence-45742-ingestion-1  Waiting
+ Container fpevidence-45742-mailpit-1  Waiting
+ Container fpevidence-45742-init-1  Waiting
+ Container fpevidence-45742-web-1  Waiting
+ Container fpevidence-45742-api-1  Waiting
+ Container fpevidence-45742-redis-1  Waiting
+ Container fpevidence-45742-redis-1  Healthy
+ Container fpevidence-45742-grafana-1  Healthy
+ Container fpevidence-45742-api-1  Healthy
+ Container fpevidence-45742-timescale-1  Healthy
+ Container fpevidence-45742-worker-1  Healthy
+ Container fpevidence-45742-prometheus-1  Healthy
+ Container fpevidence-45742-init-1  Exited
+ Container fpevidence-45742-ingestion-1  Healthy
+ Container fpevidence-45742-mailpit-1  Healthy
+ Container fpevidence-45742-mosquitto-1  Healthy
+ Container fpevidence-45742-simulator-1  Healthy
+ Container fpevidence-45742-web-1  Healthy
+SERVICE      STATE     <no value>
+api          running   healthy
+grafana      running   
+ingestion    running   healthy
+init         exited    
+mailpit      running   healthy
+mosquitto    running   healthy
+prometheus   running   
+redis        running   healthy
+simulator    running   healthy
+timescale    running   healthy
+web          running   healthy
+worker       running   healthy
+sha256:74ec9376f9cc3cdc3bc781d2fea5b9e8c8e0b2411c824941a1e29a681d930ab1 linux/arm64
+sha256:99899e4cc3445b592736dec10092a753aaf00e3dab9f26c40587752f6740c8f1 linux/arm64
+telemetry_exit=0
+
+> factorypulse@0.1.0 test:observability
+> node scripts/check-observability.mjs
+
+Prometheus scraped all four processes and Grafana provisioned the dashboard and healthy data source.
+observability_check_exit=0
+prometheus_and_grafana_exit=0
+ Container fpevidence-45742-prometheus-1  Stopping
+ Container fpevidence-45742-web-1  Stopping
+ Container fpevidence-45742-worker-1  Stopping
+ Container fpevidence-45742-mailpit-1  Stopping
+ Container fpevidence-45742-simulator-1  Stopping
+ Container fpevidence-45742-grafana-1  Stopping
+ Container fpevidence-45742-simulator-1  Stopped
+ Container fpevidence-45742-simulator-1  Removing
+ Container fpevidence-45742-simulator-1  Removed
+ Container fpevidence-45742-ingestion-1  Stopping
+ Container fpevidence-45742-worker-1  Stopped
+ Container fpevidence-45742-worker-1  Removing
+ Container fpevidence-45742-web-1  Stopped
+ Container fpevidence-45742-web-1  Removing
+ Container fpevidence-45742-worker-1  Removed
+ Container fpevidence-45742-web-1  Removed
+ Container fpevidence-45742-api-1  Stopping
+ Container fpevidence-45742-prometheus-1  Stopped
+ Container fpevidence-45742-prometheus-1  Removing
+ Container fpevidence-45742-grafana-1  Stopped
+ Container fpevidence-45742-grafana-1  Removing
+ Container fpevidence-45742-prometheus-1  Removed
+ Container fpevidence-45742-grafana-1  Removed
+ Container fpevidence-45742-ingestion-1  Stopped
+ Container fpevidence-45742-ingestion-1  Removing
+ Container fpevidence-45742-mailpit-1  Stopped
+ Container fpevidence-45742-mailpit-1  Removing
+ Container fpevidence-45742-ingestion-1  Removed
+ Container fpevidence-45742-mosquitto-1  Stopping
+ Container fpevidence-45742-mailpit-1  Removed
+ Container fpevidence-45742-api-1  Stopped
+ Container fpevidence-45742-api-1  Removing
+ Container fpevidence-45742-api-1  Removed
+ Container fpevidence-45742-init-1  Stopping
+ Container fpevidence-45742-redis-1  Stopping
+ Container fpevidence-45742-init-1  Stopped
+ Container fpevidence-45742-init-1  Removing
+ Container fpevidence-45742-init-1  Removed
+ Container fpevidence-45742-timescale-1  Stopping
+ Container fpevidence-45742-mosquitto-1  Stopped
+ Container fpevidence-45742-mosquitto-1  Removing
+ Container fpevidence-45742-mosquitto-1  Removed
+ Container fpevidence-45742-redis-1  Stopped
+ Container fpevidence-45742-redis-1  Removing
+ Container fpevidence-45742-redis-1  Removed
+ Container fpevidence-45742-timescale-1  Stopped
+ Container fpevidence-45742-timescale-1  Removing
+ Container fpevidence-45742-timescale-1  Removed
+ Network fpevidence-45742_frontend  Removing
+ Volume fpevidence-45742_timescale  Removing
+ Volume fpevidence-45742_prometheus  Removing
+ Volume fpevidence-45742_broker  Removing
+ Network fpevidence-45742_backend  Removing
+ Network fpevidence-45742_testhost  Removing
+ Volume fpevidence-45742_grafana  Removing
+ Volume fpevidence-45742_prometheus  Removed
+ Volume fpevidence-45742_timescale  Removed
+ Volume fpevidence-45742_broker  Removed
+ Volume fpevidence-45742_grafana  Removed
+ Network fpevidence-45742_frontend  Removed
+ Network fpevidence-45742_backend  Removed
+ Network fpevidence-45742_testhost  Removed

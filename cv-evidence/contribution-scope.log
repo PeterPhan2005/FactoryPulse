@@ -1,0 +1,30 @@
+c7ee25a4027dbcbd8597adf11d35270f58138562 github_author_matches_authenticated_account=true
+docker-compose.yml
+infra/mosquitto/mosquitto.conf
+tests/e2e/workflow.spec.mjs
+tests/integration/stack.test.mjs
+04aaf0c8f4f8561ad77778ff874ef0ffe8ec2e3a github_author_matches_authenticated_account=true
+.github/workflows/ci-cd.yml
+apps/ingestion/package.json
+apps/ingestion/src/main.ts
+apps/simulator/package.json
+apps/simulator/src/main.ts
+apps/simulator/src/run.ts
+compose.test.yml
+docker-compose.yml
+infra/Dockerfiles/backend.Dockerfile
+infra/Dockerfiles/web.Dockerfile
+infra/grafana/dashboards/factorypulse.json
+infra/grafana/provisioning/dashboards/factorypulse.yml
+infra/grafana/provisioning/datasources/prometheus.yml
+infra/mosquitto/entrypoint.sh
+infra/mosquitto/mosquitto.conf
+infra/nginx/default.conf
+infra/prometheus/prometheus.yml
+packages/domain/package.json
+packages/domain/src/ingestion.ts
+packages/domain/src/rules.ts
+tests/api.test.mjs
+tests/e2e/workflow.spec.mjs
+tests/integration/stack.test.mjs
+tests/unit/rules.test.mjs

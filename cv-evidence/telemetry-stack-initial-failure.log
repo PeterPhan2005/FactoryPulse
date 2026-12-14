@@ -1,0 +1,180 @@
+commit=c7ee25a4027dbcbd8597adf11d35270f58138562 project=fpevidence-45134
+#1 [internal] load local bake definitions
+#1 reading from stdin 3.06kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from backend.Dockerfile
+#2 DONE 0.0s
+
+#3 [web internal] load build definition from web.Dockerfile
+#3 transferring dockerfile: 384B done
+#3 DONE 0.0s
+
+#2 [api internal] load build definition from backend.Dockerfile
+#2 transferring dockerfile: 583B done
+#2 DONE 0.0s
+
+#4 [ingestion internal] load metadata for docker.io/library/node:22.22.2-alpine
+#4 DONE 1.5s
+
+#5 [worker internal] load .dockerignore
+#5 transferring context: 118B done
+#5 DONE 0.0s
+
+#6 [simulator internal] load build context
+#6 transferring context: 4.32kB done
+#6 DONE 0.0s
+
+#7 [api build 1/7] FROM docker.io/library/node:22.22.2-alpine@sha256:8ea2348b068a9544dae7317b4f3aafcdc032df1647bb7d768a05a5cad1a7683f
+#7 resolve docker.io/library/node:22.22.2-alpine@sha256:8ea2348b068a9544dae7317b4f3aafcdc032df1647bb7d768a05a5cad1a7683f 0.0s done
+#7 DONE 0.0s
+
+#8 [ingestion stage-1 3/6] COPY --from=build --chown=node:node /app/node_modules ./node_modules
+#8 CACHED
+
+#9 [ingestion build 7/7] RUN npm exec -- tsc && npm prune --omit=dev --ignore-scripts
+#9 CACHED
+
+#10 [ingestion stage-1 4/6] COPY --from=build --chown=node:node /app/dist ./dist
+#10 CACHED
+
+#11 [ingestion build 6/7] RUN npm ci --ignore-scripts
+#11 CACHED
+
+#12 [ingestion stage-1 5/6] COPY --chown=node:node package.json ./
+#12 CACHED
+
+#13 [ingestion build 4/7] COPY packages ./packages
+#13 CACHED
+
+#14 [ingestion build 2/7] WORKDIR /app
+#14 CACHED
+
+#15 [ingestion build 3/7] COPY package.json package-lock.json tsconfig.json ./
+#15 CACHED
+
+#16 [ingestion build 5/7] COPY apps ./apps
+#16 CACHED
+
+#17 [ingestion stage-1 6/6] COPY --chown=node:node db/migrations ./db/migrations
+#17 CACHED
+
+#18 [init] exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:30a5db4ecf0f173016b5197ef82a91cb01fe5bedafa365560ae762c2aaed7527 0.0s done
+#18 exporting config sha256:0db38ff4e7a2f75f1e1f1a7fcfc1f40427978cd6711dd48f93ec1255b5350da5 0.0s done
+#18 exporting attestation manifest sha256:df4301d58af5cc21ae5fa82b97c71b65a115884c415e346f11c445a5d71694ba
+#18 exporting attestation manifest sha256:df4301d58af5cc21ae5fa82b97c71b65a115884c415e346f11c445a5d71694ba 0.0s done
+#18 exporting manifest list sha256:15e16aa1e2e2acbda282c6458bb762eafc97bf841b90fdbea053f3a23f80f70f 0.0s done
+#18 naming to docker.io/library/factorypulse-backend:fpevidence-45134 done
+#18 ERROR: image "docker.io/library/factorypulse-backend:fpevidence-45134": already exists
+
+#19 [ingestion] exporting to image
+#19 exporting layers done
+#19 exporting manifest sha256:137a9832e9012326b88577c0b8dba675bba9020607d5a3798a0d591f0e92a0ca 0.0s done
+#19 exporting config sha256:1bc693f7c88fccd6793dba3ad7b3712a732d1eae92dd6cfea1b24e1ab7133d6f 0.0s done
+#19 exporting attestation manifest sha256:275d5ea36affba0068b2e308bd7ca3063712b404511cf064edf1b2be8cddc2da 0.0s done
+#19 exporting manifest list sha256:2f0b5ac0970b57c0d5a94cc57fa2f1510e68b8b921be7a148faf669fb5cc53bf 0.0s done
+#19 naming to docker.io/library/factorypulse-backend:fpevidence-45134 done
+#19 ERROR: image "docker.io/library/factorypulse-backend:fpevidence-45134": already exists
+
+#20 [api] exporting to image
+#20 exporting layers done
+#20 exporting manifest sha256:0722fbd31fc91c05043b010cbf8ddac6f900386c3c8a911f499551d864a7f211 0.0s done
+#20 exporting config sha256:ba21b8d6758c32bbb33eec38abaa4d301fd9492936022532f806f2b963272f2f 0.0s done
+#20 exporting attestation manifest sha256:d0acfe98179fb1eb3c079507de5449a99f54ae301b614780e098092030cef410 0.0s done
+#20 exporting manifest list sha256:c61093d2a8bf3fb91d67b1ef47aa66eaf72c3ce8abd4525086781cbff605ee2a 0.0s done
+#20 naming to docker.io/library/factorypulse-backend:fpevidence-45134 done
+#20 ERROR: image "docker.io/library/factorypulse-backend:fpevidence-45134": already exists
+
+#21 [simulator] exporting to image
+#21 exporting layers done
+#21 exporting manifest sha256:556b6646b20ae16ef114a9e9320d415dbc119d8ccac34b0d71e0fe3adc1b6090 0.0s done
+#21 exporting config sha256:307f7d3b13a07a0a0059b9c7da925b27fa5c024bf5a65e72cd7a23f774b9d0b4 0.0s done
+#21 exporting attestation manifest sha256:f160002ab636a1286224907573c26d9ae28ff2be6ecf63a6994577f074944060 0.0s done
+#21 exporting manifest list sha256:5213685f87dd8584ddecd57f04ac662ee22fa77e0918256345dcac29d0027c71 0.0s done
+#21 naming to docker.io/library/factorypulse-backend:fpevidence-45134 done
+#21 unpacking to docker.io/library/factorypulse-backend:fpevidence-45134 0.0s done
+#21 DONE 0.1s
+
+#22 [web internal] load metadata for docker.io/library/nginx:1.28.2-alpine
+#22 DONE 1.7s
+
+#23 [worker] exporting to image
+#23 exporting layers done
+#23 exporting manifest sha256:8e0a69dc9627c643afedec7801f590a684d5f5e9c7f1b8a94d7c3f1aeb085fda 0.0s done
+#23 exporting config sha256:a11899d02895eca24d7a50d3231e1cf7f8baea79b1c33e8a35c43134c1bf39c1 0.0s done
+#23 exporting attestation manifest sha256:d92ea5823423e9ae0c35535a344f8265ea49173f7478939a8ea38efcd0777223 0.0s done
+#23 exporting manifest list sha256:b48bbd66e221e650caefabcc5bb5766af99c2ba7b9eaa5513d0f434d74314bb3 0.0s done
+#23 naming to docker.io/library/factorypulse-backend:fpevidence-45134 done
+#23 unpacking to docker.io/library/factorypulse-backend:fpevidence-45134 0.0s done
+#23 DONE 0.2s
+
+#5 [web internal] load .dockerignore
+#5 transferring context: 118B done
+#5 DONE 0.0s
+
+#7 [web build 1/7] FROM docker.io/library/node:22.22.2-alpine@sha256:8ea2348b068a9544dae7317b4f3aafcdc032df1647bb7d768a05a5cad1a7683f
+#7 resolve docker.io/library/node:22.22.2-alpine@sha256:8ea2348b068a9544dae7317b4f3aafcdc032df1647bb7d768a05a5cad1a7683f 0.0s done
+#7 DONE 0.0s
+
+#24 [web internal] load build context
+#24 transferring context: 4.04kB done
+#24 DONE 0.0s
+
+#25 [web stage-1 1/3] FROM docker.io/library/nginx:1.28.2-alpine@sha256:5b4900b042ccfa8b0a73df622c3a60f2322faeb2be800cbee5aa7b44d241649e
+#25 resolve docker.io/library/nginx:1.28.2-alpine@sha256:5b4900b042ccfa8b0a73df622c3a60f2322faeb2be800cbee5aa7b44d241649e 0.0s done
+#25 DONE 0.0s
+
+#26 [web build 6/7] RUN npm ci --ignore-scripts
+#26 CACHED
+
+#27 [web build 4/7] COPY packages ./packages
+#27 CACHED
+
+#28 [web build 5/7] COPY apps ./apps
+#28 CACHED
+
+#29 [web build 7/7] RUN npm run build -w @factorypulse/web
+#29 CACHED
+
+#14 [web build 2/7] WORKDIR /app
+#14 CACHED
+
+#30 [web build 3/7] COPY package.json package-lock.json ./
+#30 CACHED
+
+#31 [web stage-1 2/3] COPY infra/nginx/default.conf /etc/nginx/conf.d/default.conf
+#31 CACHED
+
+#32 [web stage-1 3/3] COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+#32 CACHED
+
+#33 [web] exporting to image
+#33 exporting layers done
+#33 exporting manifest sha256:1de71c74a64d4ec8dc7400f18fcad6a96cd592de8cd03d2da2dc6ee52df41257 done
+#33 exporting config sha256:746f4d86fce70b52e93528e27121641397facbe77137b93f5fffc097eed2205d done
+#33 exporting attestation manifest sha256:572dc7db7dcb3d70f47c375c7404766e92325d60c37fcfd176823e2f8789a144 0.0s done
+#33 exporting manifest list sha256:3a730342ecc9e8b99042bf7689bcae82b020aa2ca80667baab7884875e7940f1 done
+#33 naming to docker.io/library/factorypulse-web:fpevidence-45134
+#33 naming to docker.io/library/factorypulse-web:fpevidence-45134 done
+#33 unpacking to docker.io/library/factorypulse-web:fpevidence-45134 done
+#33 CANCELED
+
+#34 [simulator] resolving provenance for metadata file
+#34 CANCELED
+------
+ > [api] exporting to image:
+------
+------
+ > [init] exporting to image:
+------
+------
+ > [ingestion] exporting to image:
+------
+target init: failed to solve: image "docker.io/library/factorypulse-backend:fpevidence-45134": already exists
+
+
+
+View build details: docker-desktop://dashboard/build/default/default/xkiey027i6l12bih17kn4v67m
+

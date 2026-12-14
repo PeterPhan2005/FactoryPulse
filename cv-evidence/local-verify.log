@@ -1,0 +1,470 @@
+commit=c7ee25a4027dbcbd8597adf11d35270f58138562
+command=/usr/bin/time -p npm run verify
+host=Darwin arm64, Node 24.18.0, npm 11.16.0, Docker 29.1.3, Compose v2.40.3-desktop.1
+exit=0
+
+
+> factorypulse@0.1.0 verify
+> sh scripts/verify.sh
+
+
+> factorypulse@0.1.0 lint
+> eslint apps packages tests scripts
+
+
+> factorypulse@0.1.0 typecheck
+> tsc --noEmit && npm run typecheck -w @factorypulse/web
+
+
+> @factorypulse/web@0.1.0 typecheck
+> tsc --project tsconfig.json
+
+
+> factorypulse@0.1.0 build
+> tsc && npm run build -w @factorypulse/web
+
+
+> @factorypulse/web@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+../../node_modules/@tanstack/react-query/build/modern/useQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/useQuery.js" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/useQueries.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/useQueries.js" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/HydrationBoundary.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/HydrationBoundary.js" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/useIsFetching.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/useIsFetching.js" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/QueryErrorResetBoundary.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/QueryErrorResetBoundary.js" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/useMutationState.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/useMutationState.js" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/useMutation.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/useMutation.js" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/IsRestoringProvider.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/IsRestoringProvider.js" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/useInfiniteQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/useInfiniteQuery.js" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/useSuspenseQueries.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/useSuspenseQueries.js" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/useSuspenseQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/useSuspenseQuery.js" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/useSuspenseInfiniteQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/useSuspenseInfiniteQuery.js" was ignored.
+../../node_modules/react-router/dist/development/index.mjs (11:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/react-router/dist/development/index.mjs" was ignored.
+../../node_modules/react-router/dist/development/dom-export.mjs (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/react-router/dist/development/dom-export.mjs" was ignored.
+../../node_modules/lucide-react/dist/esm/Icon.mjs (2:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/lucide-react/dist/esm/Icon.mjs" was ignored.
+../../node_modules/lucide-react/dist/esm/context.mjs (2:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/lucide-react/dist/esm/context.mjs" was ignored.
+../../node_modules/@tanstack/react-query/build/modern/errorBoundaryUtils.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/errorBoundaryUtils.js" was ignored.
+../../node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "../../node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+../../node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "../../node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+../../node_modules/@tanstack/react-query/build/modern/useBaseQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "../../node_modules/@tanstack/react-query/build/modern/useBaseQuery.js" was ignored.
+✓ 2313 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.45 kB │ gzip:   0.29 kB
+dist/assets/index-BsJDt3nL.css     11.33 kB │ gzip:   3.53 kB
+dist/assets/index-DtHsLLVu.js   1,213.99 kB │ gzip: 335.92 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.67s
+
+> factorypulse@0.1.0 test:unit
+> NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/unit
+
+(node:42520) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test Suites: 1 passed, 1 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        0.173 s
+Ran all test suites matching tests/unit.
+
+> factorypulse@0.1.0 test:prototype
+> node --test tests/*.test.mjs
+
+✔ authentication, cookies, CSRF, role and factory isolation (256.991334ms)
+✔ telemetry validation, dedup and identity collision (3.341417ms)
+✔ out-of-order history does not regress latest state or rule streak (6.713417ms)
+✔ threshold streak, hysteresis, active rule guard and incident creation (14.532709ms)
+✔ acknowledge and create assigned work order; guard incident resolution (15.602875ms)
+✔ assigned technician workflow, optimistic concurrency and repair notes (11.956167ms)
+✔ threshold recovery clears alert, manager resolves incident, never auto-resolves (10.690916ms)
+✔ offline timeout and reconnect, late packet never refreshes heartbeat (11.417458ms)
+✔ preventive schedule generates one occurrence and advances fixed calendar (8.225167ms)
+✔ analytics durations reconcile, gaps null, reports not fake and notifications scoped (11.431041ms)
+✔ simulator generates real packets, duplicate and out-of-order scenarios (266.077542ms)
+✔ SQLite restart preserves packets, live state and session (271.570833ms)
+✔ manual creation supports persisted idempotency keys (6.23825ms)
+✔ live HTTP scenario control, SSE and automatic overheat/recovery (301.473167ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1558.593167
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.52kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from backend.Dockerfile
+#2 transferring dockerfile: 583B done
+#2 DONE 0.0s
+
+#3 [web internal] load build definition from web.Dockerfile
+#3 transferring dockerfile: 384B done
+#3 DONE 0.0s
+
+#4 [auth] library/nginx:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#5 [auth] library/node:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#6 [web internal] load metadata for docker.io/library/node:22.22.2-alpine
+#6 ...
+
+#7 [web internal] load metadata for docker.io/library/nginx:1.28.2-alpine
+#7 DONE 1.9s
+
+#6 [web internal] load metadata for docker.io/library/node:22.22.2-alpine
+#6 DONE 2.2s
+
+#8 [web internal] load .dockerignore
+#8 transferring context: 118B 0.0s done
+#8 DONE 0.0s
+
+#9 [api internal] load build context
+#9 transferring context: 33.82kB 0.0s done
+#9 DONE 0.0s
+
+#10 [web stage-1 1/3] FROM docker.io/library/nginx:1.28.2-alpine@sha256:5b4900b042ccfa8b0a73df622c3a60f2322faeb2be800cbee5aa7b44d241649e
+#10 resolve docker.io/library/nginx:1.28.2-alpine@sha256:5b4900b042ccfa8b0a73df622c3a60f2322faeb2be800cbee5aa7b44d241649e 0.0s done
+#10 DONE 0.0s
+
+#11 [web build 1/7] FROM docker.io/library/node:22.22.2-alpine@sha256:8ea2348b068a9544dae7317b4f3aafcdc032df1647bb7d768a05a5cad1a7683f
+#11 resolve docker.io/library/node:22.22.2-alpine@sha256:8ea2348b068a9544dae7317b4f3aafcdc032df1647bb7d768a05a5cad1a7683f 0.0s done
+#11 DONE 0.0s
+
+#12 [api build 3/7] COPY package.json package-lock.json tsconfig.json ./
+#12 CACHED
+
+#13 [api build 4/7] COPY packages ./packages
+#13 CACHED
+
+#14 [web internal] load build context
+#14 transferring context: 88.51kB 0.0s done
+#14 DONE 0.0s
+
+#15 [web build 7/7] RUN npm run build -w @factorypulse/web
+#15 CACHED
+
+#16 [web build 6/7] RUN npm ci --ignore-scripts
+#16 CACHED
+
+#17 [web build 5/7] COPY apps ./apps
+#17 CACHED
+
+#18 [web build 3/7] COPY package.json package-lock.json ./
+#18 CACHED
+
+#19 [web stage-1 2/3] COPY infra/nginx/default.conf /etc/nginx/conf.d/default.conf
+#19 CACHED
+
+#20 [web build 2/7] WORKDIR /app
+#20 CACHED
+
+#21 [web build 4/7] COPY packages ./packages
+#21 CACHED
+
+#22 [web stage-1 3/3] COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+#22 CACHED
+
+#23 [web] exporting to image
+#23 exporting layers done
+#23 exporting manifest sha256:bcbb4d886313d550c54fae3c03c50b5ae5cb0028cf6c6fc00d51209f2506599c done
+#23 exporting config sha256:8e92e98357bc8c31641ce34ff5d47063a87feaf86259e4158af797d094de0ac8
+#23 exporting config sha256:8e92e98357bc8c31641ce34ff5d47063a87feaf86259e4158af797d094de0ac8 done
+#23 exporting attestation manifest sha256:b60c9488bea96227b560f925de1ea06c168dc98f35120d012494671b8c6326e2 0.0s done
+#23 exporting manifest list sha256:4455a6bea77b29fa025adbbec20e5fce8bdbe6d08b28bd9441a4b7643414970a done
+#23 naming to docker.io/library/factorypulse-web:fpverify-42008 done
+#23 unpacking to docker.io/library/factorypulse-web:fpverify-42008 done
+#23 DONE 0.1s
+
+#24 [api build 5/7] COPY apps ./apps
+#24 DONE 0.1s
+
+#25 [web] resolving provenance for metadata file
+#25 DONE 0.0s
+
+#26 [api build 6/7] RUN npm ci --ignore-scripts
+#26 3.321 npm warn deprecated prom-client@15.1.3: prom-client has been replaced by @prometheus-io/client
+#26 11.83 npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting [EMAIL_REDACTED]
+#26 23.44 
+#26 23.44 added 671 packages, and audited 681 packages in 23s
+#26 23.44 
+#26 23.44 145 packages are looking for funding
+#26 23.44   run `npm fund` for details
+#26 23.47 
+#26 23.47 20 vulnerabilities (18 moderate, 2 high)
+#26 23.47 
+#26 23.47 To address issues that do not require attention, run:
+#26 23.47   npm audit fix
+#26 23.47 
+#26 23.47 To address all issues (including breaking changes), run:
+#26 23.47   npm audit fix --force
+#26 23.47 
+#26 23.47 Run `npm audit` for details.
+#26 23.47 npm notice
+#26 23.47 npm notice New major version of npm available! 10.9.7 -> 12.2.3
+#26 23.47 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#26 23.47 npm notice To update run: npm install -g npm@12.2.3
+#26 23.47 npm notice
+#26 DONE 23.8s
+
+#27 [api build 7/7] RUN npm exec -- tsc && npm prune --omit=dev --ignore-scripts
+#27 7.347 
+#27 7.347 up to date, audited 273 packages in 2s
+#27 7.347 
+#27 7.347 61 packages are looking for funding
+#27 7.347   run `npm fund` for details
+#27 7.353 
+#27 7.353 2 high severity vulnerabilities
+#27 7.353 
+#27 7.353 To address all issues, run:
+#27 7.353   npm audit fix
+#27 7.353 
+#27 7.353 Run `npm audit` for details.
+#27 DONE 7.4s
+
+#28 [api stage-1 3/6] COPY --from=build --chown=node:node /app/node_modules ./node_modules
+#28 CACHED
+
+#29 [api stage-1 5/6] COPY --chown=node:node package.json ./
+#29 CACHED
+
+#30 [api stage-1 4/6] COPY --from=build --chown=node:node /app/dist ./dist
+#30 CACHED
+
+#31 [api stage-1 6/6] COPY --chown=node:node db/migrations ./db/migrations
+#31 CACHED
+
+#32 [api] exporting to image
+#32 exporting layers done
+#32 exporting manifest sha256:b405fb40a158ecc8cecb1c6a240b9cc9849b72cc03062f784191d4ca172e4abb done
+#32 exporting config sha256:95e325e9041c699393693d9062b674208b268f3854149df3585844342d3322d2 done
+#32 exporting attestation manifest sha256:46616adc71d1d7137c99579fe94c4d183ac30954616e52cf14712fd491251883 done
+#32 exporting manifest list sha256:282452af997d40eba245b10404c1e9d72b0dceea441f79be6c8433fb2a6cf666 done
+#32 naming to docker.io/library/factorypulse-backend:fpverify-42008 done
+#32 unpacking to docker.io/library/factorypulse-backend:fpverify-42008 done
+#32 DONE 0.1s
+
+#33 [api] resolving provenance for metadata file
+#33 DONE 0.0s
+ factorypulse-backend:fpverify-42008  Built
+ factorypulse-web:fpverify-42008  Built
+ Network fpverify-42008_frontend  Creating
+ Network fpverify-42008_frontend  Created
+ Network fpverify-42008_testhost  Creating
+ Network fpverify-42008_testhost  Created
+ Network fpverify-42008_backend  Creating
+ Network fpverify-42008_backend  Created
+ Volume fpverify-42008_timescale  Creating
+ Volume fpverify-42008_timescale  Created
+ Volume fpverify-42008_broker  Creating
+ Volume fpverify-42008_broker  Created
+ Container fpverify-42008-mailpit-1  Creating
+ Container fpverify-42008-mosquitto-1  Creating
+ Container fpverify-42008-redis-1  Creating
+ Container fpverify-42008-timescale-1  Creating
+ Container fpverify-42008-mailpit-1  Created
+ Container fpverify-42008-mosquitto-1  Created
+ Container fpverify-42008-redis-1  Created
+ Container fpverify-42008-timescale-1  Created
+ Container fpverify-42008-init-1  Creating
+ Container fpverify-42008-init-1  Created
+ Container fpverify-42008-api-1  Creating
+ Container fpverify-42008-worker-1  Creating
+ Container fpverify-42008-ingestion-1  Creating
+ Container fpverify-42008-api-1  Created
+ Container fpverify-42008-web-1  Creating
+ Container fpverify-42008-ingestion-1  Created
+ Container fpverify-42008-simulator-1  Creating
+ Container fpverify-42008-worker-1  Created
+ Container fpverify-42008-simulator-1  Created
+ Container fpverify-42008-web-1  Created
+ Container fpverify-42008-timescale-1  Starting
+ Container fpverify-42008-mailpit-1  Starting
+ Container fpverify-42008-redis-1  Starting
+ Container fpverify-42008-mosquitto-1  Starting
+ Container fpverify-42008-redis-1  Started
+ Container fpverify-42008-mosquitto-1  Started
+ Container fpverify-42008-mailpit-1  Started
+ Container fpverify-42008-timescale-1  Started
+ Container fpverify-42008-timescale-1  Waiting
+ Container fpverify-42008-timescale-1  Healthy
+ Container fpverify-42008-init-1  Starting
+ Container fpverify-42008-init-1  Started
+ Container fpverify-42008-redis-1  Waiting
+ Container fpverify-42008-init-1  Waiting
+ Container fpverify-42008-init-1  Waiting
+ Container fpverify-42008-mosquitto-1  Waiting
+ Container fpverify-42008-init-1  Waiting
+ Container fpverify-42008-redis-1  Healthy
+ Container fpverify-42008-mosquitto-1  Healthy
+ Container fpverify-42008-init-1  Exited
+ Container fpverify-42008-ingestion-1  Starting
+ Container fpverify-42008-init-1  Exited
+ Container fpverify-42008-api-1  Starting
+ Container fpverify-42008-init-1  Exited
+ Container fpverify-42008-worker-1  Starting
+ Container fpverify-42008-ingestion-1  Started
+ Container fpverify-42008-worker-1  Started
+ Container fpverify-42008-api-1  Started
+ Container fpverify-42008-api-1  Waiting
+ Container fpverify-42008-ingestion-1  Waiting
+ Container fpverify-42008-api-1  Waiting
+ Container fpverify-42008-api-1  Healthy
+ Container fpverify-42008-api-1  Healthy
+ Container fpverify-42008-web-1  Starting
+ Container fpverify-42008-ingestion-1  Healthy
+ Container fpverify-42008-simulator-1  Starting
+ Container fpverify-42008-web-1  Started
+ Container fpverify-42008-simulator-1  Started
+ Container fpverify-42008-ingestion-1  Waiting
+ Container fpverify-42008-worker-1  Waiting
+ Container fpverify-42008-redis-1  Waiting
+ Container fpverify-42008-init-1  Waiting
+ Container fpverify-42008-mosquitto-1  Waiting
+ Container fpverify-42008-mailpit-1  Waiting
+ Container fpverify-42008-web-1  Waiting
+ Container fpverify-42008-api-1  Waiting
+ Container fpverify-42008-timescale-1  Waiting
+ Container fpverify-42008-simulator-1  Waiting
+ Container fpverify-42008-mailpit-1  Healthy
+ Container fpverify-42008-worker-1  Healthy
+ Container fpverify-42008-redis-1  Healthy
+ Container fpverify-42008-timescale-1  Healthy
+ Container fpverify-42008-api-1  Healthy
+ Container fpverify-42008-ingestion-1  Healthy
+ Container fpverify-42008-mosquitto-1  Healthy
+ Container fpverify-42008-init-1  Exited
+ Container fpverify-42008-simulator-1  Healthy
+ Container fpverify-42008-web-1  Healthy
+
+> factorypulse@0.1.0 test:integration
+> NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/integration
+
+(node:43301) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Test Suites: 1 passed, 1 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        91.025 s
+Ran all test suites matching tests/integration.
+
+> factorypulse@0.1.0 test:e2e
+> playwright test
+
+
+Running 3 tests using 1 worker
+
+(node:45528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/workflow.spec.mjs:17:1 › manager, operator and technician complete the simulated overheating workflow (21.6s)
+  ✓  2 tests/e2e/workflow.spec.mjs:102:1 › viewer can navigate the real dashboard on mobile with keyboard and read-only controls (574ms)
+  ✓  3 tests/e2e/workflow.spec.mjs:120:1 › global administrator can switch factories and see the permissions UI (603ms)
+
+  3 passed (23.5s)
+ Volume fpverify-42008_prometheus  Creating
+ Volume fpverify-42008_prometheus  Created
+ Volume fpverify-42008_grafana  Creating
+ Volume fpverify-42008_grafana  Created
+ Container fpverify-42008-prometheus-1  Creating
+ Container fpverify-42008-grafana-1  Creating
+ Container fpverify-42008-grafana-1  Created
+ Container fpverify-42008-prometheus-1  Created
+ Container fpverify-42008-prometheus-1  Starting
+ Container fpverify-42008-grafana-1  Starting
+ Container fpverify-42008-grafana-1  Started
+ Container fpverify-42008-prometheus-1  Started
+ Container fpverify-42008-grafana-1  Waiting
+ Container fpverify-42008-prometheus-1  Waiting
+ Container fpverify-42008-prometheus-1  Healthy
+ Container fpverify-42008-grafana-1  Healthy
+
+> factorypulse@0.1.0 test:observability
+> node scripts/check-observability.mjs
+
+Prometheus scraped all four processes and Grafana provisioned the dashboard and healthy data source.
+ Container fpverify-42008-mailpit-1  Stopping
+ Container fpverify-42008-web-1  Stopping
+ Container fpverify-42008-prometheus-1  Stopping
+ Container fpverify-42008-simulator-1  Stopping
+ Container fpverify-42008-grafana-1  Stopping
+ Container fpverify-42008-worker-1  Stopping
+ Container fpverify-42008-simulator-1  Stopped
+ Container fpverify-42008-simulator-1  Removing
+ Container fpverify-42008-simulator-1  Removed
+ Container fpverify-42008-ingestion-1  Stopping
+ Container fpverify-42008-worker-1  Stopped
+ Container fpverify-42008-worker-1  Removing
+ Container fpverify-42008-worker-1  Removed
+ Container fpverify-42008-prometheus-1  Stopped
+ Container fpverify-42008-prometheus-1  Removing
+ Container fpverify-42008-web-1  Stopped
+ Container fpverify-42008-web-1  Removing
+ Container fpverify-42008-prometheus-1  Removed
+ Container fpverify-42008-ingestion-1  Stopped
+ Container fpverify-42008-ingestion-1  Removing
+ Container fpverify-42008-web-1  Removed
+ Container fpverify-42008-api-1  Stopping
+ Container fpverify-42008-ingestion-1  Removed
+ Container fpverify-42008-mosquitto-1  Stopping
+ Container fpverify-42008-mailpit-1  Stopped
+ Container fpverify-42008-mailpit-1  Removing
+ Container fpverify-42008-mailpit-1  Removed
+ Container fpverify-42008-api-1  Stopped
+ Container fpverify-42008-api-1  Removing
+ Container fpverify-42008-api-1  Removed
+ Container fpverify-42008-init-1  Stopping
+ Container fpverify-42008-redis-1  Stopping
+ Container fpverify-42008-init-1  Stopped
+ Container fpverify-42008-init-1  Removing
+ Container fpverify-42008-init-1  Removed
+ Container fpverify-42008-timescale-1  Stopping
+ Container fpverify-42008-mosquitto-1  Stopped
+ Container fpverify-42008-mosquitto-1  Removing
+ Container fpverify-42008-mosquitto-1  Removed
+ Container fpverify-42008-grafana-1  Stopped
+ Container fpverify-42008-grafana-1  Removing
+ Container fpverify-42008-redis-1  Stopped
+ Container fpverify-42008-redis-1  Removing
+ Container fpverify-42008-grafana-1  Removed
+ Container fpverify-42008-redis-1  Removed
+ Container fpverify-42008-timescale-1  Stopped
+ Container fpverify-42008-timescale-1  Removing
+ Container fpverify-42008-timescale-1  Removed
+ Volume fpverify-42008_grafana  Removing
+ Volume fpverify-42008_timescale  Removing
+ Network fpverify-42008_testhost  Removing
+ Volume fpverify-42008_broker  Removing
+ Volume fpverify-42008_prometheus  Removing
+ Network fpverify-42008_frontend  Removing
+ Network fpverify-42008_backend  Removing
+ Volume fpverify-42008_timescale  Removed
+ Volume fpverify-42008_grafana  Removed
+ Volume fpverify-42008_broker  Removed
+ Volume fpverify-42008_prometheus  Removed
+ Network fpverify-42008_frontend  Removed
+ Network fpverify-42008_testhost  Removed
+ Network fpverify-42008_backend  Removed
+real 201.12
+user 33.23
+sys 6.74

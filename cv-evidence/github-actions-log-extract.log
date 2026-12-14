@@ -1,0 +1,34 @@
+verify	UNKNOWN STEP	2026-11-29T14:06:16.3317220Z ##[group]Runner Image Provisioner
+verify	UNKNOWN STEP	2026-11-29T14:06:16.3327293Z ##[group]Runner Image
+verify	UNKNOWN STEP	2026-11-29T14:06:16.3327905Z Image: ubuntu-24.04
+verify	UNKNOWN STEP	2026-11-29T14:07:15.2864758Z vite v7.3.8 building client environment for production...
+verify	UNKNOWN STEP	2026-11-29T14:07:19.0754552Z Test Suites: 1 passed, 1 total
+verify	UNKNOWN STEP	2026-11-29T14:07:19.0754897Z Tests:       14 passed, 14 total
+verify	UNKNOWN STEP	2026-11-29T14:07:20.4642837Z # pass 14
+verify	UNKNOWN STEP	2026-11-29T14:07:20.4643115Z # fail 0
+verify	UNKNOWN STEP	2026-11-29T14:07:20.4643842Z # skipped 0
+verify	UNKNOWN STEP	2026-11-29T14:07:42.5621320Z #24 0.524 vite v7.3.8 building client environment for production...
+verify	UNKNOWN STEP	2026-11-29T14:07:42.8887289Z #26 [web] exporting to image
+verify	UNKNOWN STEP	2026-11-29T14:07:42.8888577Z #26 naming to docker.io/library/factorypulse-web:candidate done
+verify	UNKNOWN STEP	2026-11-29T14:07:46.8233985Z #32 [api] exporting to image
+verify	UNKNOWN STEP	2026-11-29T14:07:48.0259000Z #32 naming to docker.io/library/factorypulse-backend:candidate done
+verify	UNKNOWN STEP	2026-11-29T14:07:48.0260387Z  api  Built
+verify	UNKNOWN STEP	2026-11-29T14:07:48.0260603Z  web  Built
+verify	UNKNOWN STEP	2026-11-29T14:09:42.8847069Z Test Suites: 1 passed, 1 total
+verify	UNKNOWN STEP	2026-11-29T14:09:42.8847372Z Tests:       14 passed, 14 total
+verify	UNKNOWN STEP	2026-11-29T14:10:08.7683176Z   3 passed (25.1s)
+verify	UNKNOWN STEP	2026-11-29T14:10:32.7349136Z Prometheus scraped all four processes and Grafana provisioned the dashboard and healthy data source.
+verify	UNKNOWN STEP	2026-11-29T14:10:50.0044738Z Artifact verified-images.zip successfully finalized. Artifact ID 15314595373
+verify	UNKNOWN STEP	2026-11-29T14:10:50.0046186Z Artifact verified-images has been successfully uploaded! Final size is 105992581 bytes. Artifact ID is 15314595373
+publish	UNKNOWN STEP	2026-11-29T14:10:56.4738405Z ##[group]Runner Image Provisioner
+publish	UNKNOWN STEP	2026-11-29T14:10:56.4748276Z ##[group]Runner Image
+publish	UNKNOWN STEP	2026-11-29T14:10:56.4748824Z Image: ubuntu-24.04
+publish	UNKNOWN STEP	2026-11-29T14:10:57.7312045Z - verified-images (ID: 15314595373, Size: 105992581, Expected Digest: sha256:3efd70d34fdfb65f2ecd2c19290b176d0481633e7052a8d82e708f74fadea41f)
+publish	UNKNOWN STEP	2026-11-29T14:10:59.0911312Z Artifact download completed successfully.
+publish	UNKNOWN STEP	2026-11-29T14:10:59.0913720Z Download artifact has finished successfully
+publish	UNKNOWN STEP	2026-11-29T14:11:15.1792186Z Loaded image: factorypulse-backend:candidate
+publish	UNKNOWN STEP	2026-11-29T14:11:16.0433665Z Loaded image: factorypulse-web:candidate
+publish	UNKNOWN STEP	2026-11-29T14:11:26.9651343Z c7ee25a4027dbcbd8597adf11d35270f58138562: digest: sha256:72c76c619681caa0c04e374de2078ad222e1da94f4d5451196cf870ece72a67e size: 2200
+publish	UNKNOWN STEP	2026-11-29T14:11:32.7195101Z c7ee25a4027dbcbd8597adf11d35270f58138562: digest: sha256:1b57b003ef59af9e74a8817dd18ded4368880320671bbcdb976e50389e209cf2 size: 2406
+publish	UNKNOWN STEP	2026-11-29T14:11:33.4767128Z Artifact ghcr-digests.zip successfully finalized. Artifact ID 15313309560
+publish	UNKNOWN STEP	2026-11-29T14:11:33.4767973Z Artifact ghcr-digests has been successfully uploaded! Final size is 276 bytes. Artifact ID is 15313309560

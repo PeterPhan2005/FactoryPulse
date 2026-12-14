@@ -1,0 +1,116 @@
+{
+  "checkedAt": "2026-12-14T05:25:00.504Z",
+  "results": [
+    {
+      "query": "up{job=~\"api|ingestion|worker|simulator\"}",
+      "samples": [
+        {
+          "metric": {
+            "__name__": "up",
+            "instance": "worker:9102",
+            "job": "worker"
+          },
+          "value": [
+            1797225900.504,
+            "1"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "up",
+            "instance": "simulator:9103",
+            "job": "simulator"
+          },
+          "value": [
+            1797225900.504,
+            "1"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "up",
+            "instance": "api:9100",
+            "job": "api"
+          },
+          "value": [
+            1797225900.504,
+            "1"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "up",
+            "instance": "ingestion:9101",
+            "job": "ingestion"
+          },
+          "value": [
+            1797225900.504,
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "query": "sum by (outcome) (factorypulse_mqtt_messages_total{job=\"ingestion\"})",
+      "samples": [
+        {
+          "metric": {
+            "outcome": "accepted"
+          },
+          "value": [
+            1797225900.504,
+            "223"
+          ]
+        },
+        {
+          "metric": {
+            "outcome": "duplicate"
+          },
+          "value": [
+            1797225900.504,
+            "4"
+          ]
+        },
+        {
+          "metric": {
+            "outcome": "late"
+          },
+          "value": [
+            1797225900.504,
+            "3"
+          ]
+        }
+      ]
+    },
+    {
+      "query": "sum(factorypulse_mqtt_readings_total{job=\"ingestion\"})",
+      "samples": [
+        {
+          "metric": {},
+          "value": [
+            1797225900.504,
+            "904"
+          ]
+        }
+      ]
+    },
+    {
+      "query": "sum by (outcome) (factorypulse_simulator_publish_total{job=\"simulator\"})",
+      "samples": [
+        {
+          "metric": {
+            "outcome": "acked"
+          },
+          "value": [
+            1797225900.504,
+            "240"
+          ]
+        }
+      ]
+    }
+  ],
+  "grafana": {
+    "status": 200,
+    "database": "ok"
+  }
+}

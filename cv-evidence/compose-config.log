@@ -1,0 +1,16 @@
+commit=c7ee25a4027dbcbd8597adf11d35270f58138562
+$ docker compose config --quiet
+exit=0
+$ docker compose -f docker-compose.yml -f compose.test.yml --profile observability config --services
+timescale
+init
+redis
+api
+mosquitto
+ingestion
+simulator
+web
+worker
+grafana
+mailpit
+prometheus

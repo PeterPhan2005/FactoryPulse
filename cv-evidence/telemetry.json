@@ -1,0 +1,818 @@
+{
+  "checkedAt": "2026-12-14T05:24:48.765Z",
+  "pass": true,
+  "deviceKey": "south-l1-m01",
+  "bootId": "df2d4c3a-ce11-4dc4-85af-26892bda3177",
+  "syntheticBaseline": {
+    "messages": 0,
+    "readings": 0
+  },
+  "plannedSequenceKeys": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "plannedReplayKeys": [
+    3,
+    6,
+    9,
+    12
+  ],
+  "plannedReorderedKeys": [
+    15,
+    18,
+    21
+  ],
+  "expectedWire": [
+    1,
+    2,
+    3,
+    3,
+    4,
+    5,
+    6,
+    6,
+    7,
+    8,
+    9,
+    9,
+    10,
+    11,
+    12,
+    12,
+    13,
+    14,
+    16,
+    15,
+    17,
+    19,
+    18,
+    20,
+    22,
+    21
+  ],
+  "metricKeys": [
+    "power_kw",
+    "rpm",
+    "temperature_c",
+    "vibration_mm_s"
+  ],
+  "publisherCounts": {
+    "acked": 26,
+    "duplicate_attempt": 4,
+    "error": null,
+    "skipped": null
+  },
+  "messages": {
+    "expected": 22,
+    "actual": 22,
+    "missing": [],
+    "duplicateRows": 0,
+    "unexpected": []
+  },
+  "readings": {
+    "expected": 88,
+    "actual": 88,
+    "missing": [],
+    "duplicateRows": 0,
+    "unexpected": []
+  },
+  "lateMessages": [
+    15,
+    18,
+    21
+  ],
+  "lateReadings": 12,
+  "liveSequence": 22,
+  "observedWire": [
+    {
+      "seq": 1,
+      "messageId": "986934a9-0a36-4cc6-8fce-6bde56ac315d",
+      "observedAt": "2026-12-14T05:24:27.373Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 2,
+      "messageId": "a3185943-7c84-4d4e-940f-b557a8a2bcb5",
+      "observedAt": "2026-12-14T05:24:28.397Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 3,
+      "messageId": "996ae893-79f1-46c8-a6c0-b78283257771",
+      "observedAt": "2026-12-14T05:24:29.413Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 3,
+      "messageId": "996ae893-79f1-46c8-a6c0-b78283257771",
+      "observedAt": "2026-12-14T05:24:29.413Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 4,
+      "messageId": "4b133b6a-d71b-48fe-a319-42e071ccb4de",
+      "observedAt": "2026-12-14T05:24:30.421Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 5,
+      "messageId": "eb398133-1ab3-499e-84bd-441c03f8233f",
+      "observedAt": "2026-12-14T05:24:31.427Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 6,
+      "messageId": "8546835e-d498-4dda-8b9e-20d8e0414cff",
+      "observedAt": "2026-12-14T05:24:32.431Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 6,
+      "messageId": "8546835e-d498-4dda-8b9e-20d8e0414cff",
+      "observedAt": "2026-12-14T05:24:32.431Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 7,
+      "messageId": "496d59c0-fa5a-458f-9520-2b6a956aa98d",
+      "observedAt": "2026-12-14T05:24:33.438Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 8,
+      "messageId": "4afba804-044e-4ac6-9018-deaf4426461f",
+      "observedAt": "2026-12-14T05:24:34.444Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 9,
+      "messageId": "6d7ac03d-ef25-4e0b-bad2-5cc70374501d",
+      "observedAt": "2026-12-14T05:24:35.449Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 9,
+      "messageId": "6d7ac03d-ef25-4e0b-bad2-5cc70374501d",
+      "observedAt": "2026-12-14T05:24:35.449Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 10,
+      "messageId": "ed5f824d-e9d0-4248-bf2f-6b41be7a39d6",
+      "observedAt": "2026-12-14T05:24:36.455Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 11,
+      "messageId": "ab05e674-fa4c-4828-a730-bf9c09ee929a",
+      "observedAt": "2026-12-14T05:24:37.458Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 12,
+      "messageId": "2dba12c4-6e1a-4e02-a8a5-af23973f4c25",
+      "observedAt": "2026-12-14T05:24:38.463Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 12,
+      "messageId": "2dba12c4-6e1a-4e02-a8a5-af23973f4c25",
+      "observedAt": "2026-12-14T05:24:38.463Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 13,
+      "messageId": "5beb4bdb-58cb-4d90-bd2a-273df6bd8c08",
+      "observedAt": "2026-12-14T05:24:39.469Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 14,
+      "messageId": "89010195-6a7a-4267-b57e-7d2a19bcb144",
+      "observedAt": "2026-12-14T05:24:40.478Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 16,
+      "messageId": "08904d7a-6313-4e04-aa03-2140d0f6e745",
+      "observedAt": "2026-12-14T05:24:42.490Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 15,
+      "messageId": "17f5d068-2e14-4a84-944f-f66533c90c60",
+      "observedAt": "2026-12-14T05:24:41.485Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 17,
+      "messageId": "59c71744-cf27-4fbb-b455-67d054ce10de",
+      "observedAt": "2026-12-14T05:24:43.499Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 19,
+      "messageId": "045a581a-48b4-4e68-b071-ca7dcef70a7a",
+      "observedAt": "2026-12-14T05:24:45.508Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 18,
+      "messageId": "9b21fbb5-5446-4c3d-80ae-bc3813439cbb",
+      "observedAt": "2026-12-14T05:24:44.506Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 20,
+      "messageId": "3508bf1a-a7dc-4b73-9029-4ad34579a8b3",
+      "observedAt": "2026-12-14T05:24:46.522Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 22,
+      "messageId": "40247e06-eb88-433b-aff3-d4f93b3c1a01",
+      "observedAt": "2026-12-14T05:24:48.533Z",
+      "brokerRedelivery": false
+    },
+    {
+      "seq": 21,
+      "messageId": "b9674926-9219-484d-90c6-fd76f32eace2",
+      "observedAt": "2026-12-14T05:24:47.531Z",
+      "brokerRedelivery": false
+    }
+  ],
+  "storedMessages": [
+    {
+      "seq": 1,
+      "message_id": "986934a9-0a36-4cc6-8fce-6bde56ac315d",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 2,
+      "message_id": "a3185943-7c84-4d4e-940f-b557a8a2bcb5",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 3,
+      "message_id": "996ae893-79f1-46c8-a6c0-b78283257771",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 4,
+      "message_id": "4b133b6a-d71b-48fe-a319-42e071ccb4de",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 5,
+      "message_id": "eb398133-1ab3-499e-84bd-441c03f8233f",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 6,
+      "message_id": "8546835e-d498-4dda-8b9e-20d8e0414cff",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 7,
+      "message_id": "496d59c0-fa5a-458f-9520-2b6a956aa98d",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 8,
+      "message_id": "4afba804-044e-4ac6-9018-deaf4426461f",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 9,
+      "message_id": "6d7ac03d-ef25-4e0b-bad2-5cc70374501d",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 10,
+      "message_id": "ed5f824d-e9d0-4248-bf2f-6b41be7a39d6",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 11,
+      "message_id": "ab05e674-fa4c-4828-a730-bf9c09ee929a",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 12,
+      "message_id": "2dba12c4-6e1a-4e02-a8a5-af23973f4c25",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 13,
+      "message_id": "5beb4bdb-58cb-4d90-bd2a-273df6bd8c08",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 14,
+      "message_id": "89010195-6a7a-4267-b57e-7d2a19bcb144",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 15,
+      "message_id": "17f5d068-2e14-4a84-944f-f66533c90c60",
+      "disposition": "LATE"
+    },
+    {
+      "seq": 16,
+      "message_id": "08904d7a-6313-4e04-aa03-2140d0f6e745",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 17,
+      "message_id": "59c71744-cf27-4fbb-b455-67d054ce10de",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 18,
+      "message_id": "9b21fbb5-5446-4c3d-80ae-bc3813439cbb",
+      "disposition": "LATE"
+    },
+    {
+      "seq": 19,
+      "message_id": "045a581a-48b4-4e68-b071-ca7dcef70a7a",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 20,
+      "message_id": "3508bf1a-a7dc-4b73-9029-4ad34579a8b3",
+      "disposition": "LIVE"
+    },
+    {
+      "seq": 21,
+      "message_id": "b9674926-9219-484d-90c6-fd76f32eace2",
+      "disposition": "LATE"
+    },
+    {
+      "seq": 22,
+      "message_id": "40247e06-eb88-433b-aff3-d4f93b3c1a01",
+      "disposition": "LIVE"
+    }
+  ],
+  "storedReadings": [
+    {
+      "message_id": "045a581a-48b4-4e68-b071-ca7dcef70a7a",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "045a581a-48b4-4e68-b071-ca7dcef70a7a",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "045a581a-48b4-4e68-b071-ca7dcef70a7a",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "045a581a-48b4-4e68-b071-ca7dcef70a7a",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "08904d7a-6313-4e04-aa03-2140d0f6e745",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "08904d7a-6313-4e04-aa03-2140d0f6e745",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "08904d7a-6313-4e04-aa03-2140d0f6e745",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "08904d7a-6313-4e04-aa03-2140d0f6e745",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "17f5d068-2e14-4a84-944f-f66533c90c60",
+      "metric_key": "power_kw",
+      "quality": "LATE"
+    },
+    {
+      "message_id": "17f5d068-2e14-4a84-944f-f66533c90c60",
+      "metric_key": "rpm",
+      "quality": "LATE"
+    },
+    {
+      "message_id": "17f5d068-2e14-4a84-944f-f66533c90c60",
+      "metric_key": "temperature_c",
+      "quality": "LATE"
+    },
+    {
+      "message_id": "17f5d068-2e14-4a84-944f-f66533c90c60",
+      "metric_key": "vibration_mm_s",
+      "quality": "LATE"
+    },
+    {
+      "message_id": "2dba12c4-6e1a-4e02-a8a5-af23973f4c25",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "2dba12c4-6e1a-4e02-a8a5-af23973f4c25",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "2dba12c4-6e1a-4e02-a8a5-af23973f4c25",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "2dba12c4-6e1a-4e02-a8a5-af23973f4c25",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "3508bf1a-a7dc-4b73-9029-4ad34579a8b3",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "3508bf1a-a7dc-4b73-9029-4ad34579a8b3",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "3508bf1a-a7dc-4b73-9029-4ad34579a8b3",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "3508bf1a-a7dc-4b73-9029-4ad34579a8b3",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "40247e06-eb88-433b-aff3-d4f93b3c1a01",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "40247e06-eb88-433b-aff3-d4f93b3c1a01",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "40247e06-eb88-433b-aff3-d4f93b3c1a01",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "40247e06-eb88-433b-aff3-d4f93b3c1a01",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "496d59c0-fa5a-458f-9520-2b6a956aa98d",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "496d59c0-fa5a-458f-9520-2b6a956aa98d",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "496d59c0-fa5a-458f-9520-2b6a956aa98d",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "496d59c0-fa5a-458f-9520-2b6a956aa98d",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "4afba804-044e-4ac6-9018-deaf4426461f",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "4afba804-044e-4ac6-9018-deaf4426461f",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "4afba804-044e-4ac6-9018-deaf4426461f",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "4afba804-044e-4ac6-9018-deaf4426461f",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "4b133b6a-d71b-48fe-a319-42e071ccb4de",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "4b133b6a-d71b-48fe-a319-42e071ccb4de",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "4b133b6a-d71b-48fe-a319-42e071ccb4de",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "4b133b6a-d71b-48fe-a319-42e071ccb4de",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "59c71744-cf27-4fbb-b455-67d054ce10de",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "59c71744-cf27-4fbb-b455-67d054ce10de",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "59c71744-cf27-4fbb-b455-67d054ce10de",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "59c71744-cf27-4fbb-b455-67d054ce10de",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "5beb4bdb-58cb-4d90-bd2a-273df6bd8c08",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "5beb4bdb-58cb-4d90-bd2a-273df6bd8c08",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "5beb4bdb-58cb-4d90-bd2a-273df6bd8c08",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "5beb4bdb-58cb-4d90-bd2a-273df6bd8c08",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "6d7ac03d-ef25-4e0b-bad2-5cc70374501d",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "6d7ac03d-ef25-4e0b-bad2-5cc70374501d",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "6d7ac03d-ef25-4e0b-bad2-5cc70374501d",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "6d7ac03d-ef25-4e0b-bad2-5cc70374501d",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "8546835e-d498-4dda-8b9e-20d8e0414cff",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "8546835e-d498-4dda-8b9e-20d8e0414cff",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "8546835e-d498-4dda-8b9e-20d8e0414cff",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "8546835e-d498-4dda-8b9e-20d8e0414cff",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "89010195-6a7a-4267-b57e-7d2a19bcb144",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "89010195-6a7a-4267-b57e-7d2a19bcb144",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "89010195-6a7a-4267-b57e-7d2a19bcb144",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "89010195-6a7a-4267-b57e-7d2a19bcb144",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "986934a9-0a36-4cc6-8fce-6bde56ac315d",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "986934a9-0a36-4cc6-8fce-6bde56ac315d",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "986934a9-0a36-4cc6-8fce-6bde56ac315d",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "986934a9-0a36-4cc6-8fce-6bde56ac315d",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "996ae893-79f1-46c8-a6c0-b78283257771",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "996ae893-79f1-46c8-a6c0-b78283257771",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "996ae893-79f1-46c8-a6c0-b78283257771",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "996ae893-79f1-46c8-a6c0-b78283257771",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "9b21fbb5-5446-4c3d-80ae-bc3813439cbb",
+      "metric_key": "power_kw",
+      "quality": "LATE"
+    },
+    {
+      "message_id": "9b21fbb5-5446-4c3d-80ae-bc3813439cbb",
+      "metric_key": "rpm",
+      "quality": "LATE"
+    },
+    {
+      "message_id": "9b21fbb5-5446-4c3d-80ae-bc3813439cbb",
+      "metric_key": "temperature_c",
+      "quality": "LATE"
+    },
+    {
+      "message_id": "9b21fbb5-5446-4c3d-80ae-bc3813439cbb",
+      "metric_key": "vibration_mm_s",
+      "quality": "LATE"
+    },
+    {
+      "message_id": "a3185943-7c84-4d4e-940f-b557a8a2bcb5",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "a3185943-7c84-4d4e-940f-b557a8a2bcb5",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "a3185943-7c84-4d4e-940f-b557a8a2bcb5",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "a3185943-7c84-4d4e-940f-b557a8a2bcb5",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "ab05e674-fa4c-4828-a730-bf9c09ee929a",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "ab05e674-fa4c-4828-a730-bf9c09ee929a",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "ab05e674-fa4c-4828-a730-bf9c09ee929a",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "ab05e674-fa4c-4828-a730-bf9c09ee929a",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "b9674926-9219-484d-90c6-fd76f32eace2",
+      "metric_key": "power_kw",
+      "quality": "LATE"
+    },
+    {
+      "message_id": "b9674926-9219-484d-90c6-fd76f32eace2",
+      "metric_key": "rpm",
+      "quality": "LATE"
+    },
+    {
+      "message_id": "b9674926-9219-484d-90c6-fd76f32eace2",
+      "metric_key": "temperature_c",
+      "quality": "LATE"
+    },
+    {
+      "message_id": "b9674926-9219-484d-90c6-fd76f32eace2",
+      "metric_key": "vibration_mm_s",
+      "quality": "LATE"
+    },
+    {
+      "message_id": "eb398133-1ab3-499e-84bd-441c03f8233f",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "eb398133-1ab3-499e-84bd-441c03f8233f",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "eb398133-1ab3-499e-84bd-441c03f8233f",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "eb398133-1ab3-499e-84bd-441c03f8233f",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "ed5f824d-e9d0-4248-bf2f-6b41be7a39d6",
+      "metric_key": "power_kw",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "ed5f824d-e9d0-4248-bf2f-6b41be7a39d6",
+      "metric_key": "rpm",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "ed5f824d-e9d0-4248-bf2f-6b41be7a39d6",
+      "metric_key": "temperature_c",
+      "quality": "GOOD"
+    },
+    {
+      "message_id": "ed5f824d-e9d0-4248-bf2f-6b41be7a39d6",
+      "metric_key": "vibration_mm_s",
+      "quality": "GOOD"
+    }
+  ]
+}
